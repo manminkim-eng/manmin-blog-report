@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANMIN 블로그 성과 대시보드</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#0B1626"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="민블로그">
+<style>
+  :root{
+    --bg:#0B1626; --panel:#14233A; --panel2:#1B2E4A; --line:#2A3F5F;
+    --gold:#D4A017; --ink:#E9ECF2; --muted:#8A99B5;
+    --up:#6BD08A; --down:#E8766A;
+    --c-tour:#D4A017; --c-story:#C8452F; --c-eng:#3E7CB1; --c-gear:#5FA98C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Nanum Gothic',system-ui,sans-serif;line-height:1.5;
+    background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+    background-size:44px 44px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 56px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:2px solid var(--gold);padding-bottom:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:38px;height:38px;flex:none}
+  h1{font-size:23px;font-weight:800;letter-spacing:-.5px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .period{color:var(--gold);font-size:12.5px;font-weight:700;border:1px solid rgba(212,160,23,.45);border-radius:999px;padding:4px 12px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+  .toolbar a{font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
+  .toolbar a:hover,.toolbar a:focus-visible{border-color:var(--gold);outline:none}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:var(--gold)}
+  .kpi .k{color:var(--muted);font-size:12px}
+  .kpi .v{font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .kpi .d{font-size:11.5px;margin-top:4px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .kpi .d .pill{font-weight:700;border-radius:999px;padding:1px 8px;font-size:11px;background:rgba(138,153,181,.14);color:var(--muted)}
+  .kpi .d.up .pill{background:rgba(107,208,138,.14);color:var(--up)}
+  .kpi .d.down .pill{background:rgba(232,118,106,.14);color:var(--down)}
+  .insight{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:4px solid var(--gold);
+    border-radius:12px;padding:15px 18px;margin:14px 0 20px;font-size:13.5px;line-height:1.75}
+  .insight b{color:var(--gold)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+  .card.tall{grid-column:span 2}
+  .card h2{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:9px;height:9px;background:var(--gold);border-radius:2px;flex:none}
+  .card .cap{color:var(--muted);font-size:11.5px;margin:2px 0 12px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  svg [data-tip]{cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .chip{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .chip i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  /* Top 게시글: HTML 막대(모바일에서도 글자 크기 유지) */
+  .rank{list-style:none;display:grid;gap:9px}
+  .rank li{display:grid;grid-template-columns:22px minmax(0,280px) 1fr;align-items:center;gap:10px;font-size:12.5px}
+  .rank .no{color:var(--muted);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .rank .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank .tr{display:flex;align-items:center;gap:8px;min-width:0}
+  .rank .bar{height:20px;border-radius:4px;flex:none;min-width:4px}
+  .rank .val{font-weight:700;font-variant-numeric:tabular-nums}
+  .rank li:first-child .nm{font-weight:700}
+  #tip{position:fixed;z-index:10;pointer-events:none;background:#0E1B2E;border:1px solid var(--gold);color:var(--ink);
+    font-size:12px;border-radius:8px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .12s;white-space:nowrap}
+  .note{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:12px 15px;color:var(--muted);font-size:11.5px;margin-top:16px}
+  footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+  footer a{color:var(--gold);text-decoration:none}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.card.tall{grid-column:span 1}h1{font-size:20px}
+    .kpi{padding:14px 14px}.kpi .v{font-size:24px}.rank li{grid-template-columns:18px minmax(0,1fr);row-gap:4px}.rank .tr{grid-column:2}}
+</style>
+<script data-goatcounter="https://manmin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="../assets/favicon.svg" alt="">
+      <div><h1>MANMIN 블로그 성과 대시보드</h1>
+      <div class="sub">네이버 블로그 manmin72 · 건축사 김만민 · 방문·유입·콘텐츠 통합 분석</div></div>
+    </div>
+    <div class="period" id="periodLabel">2026.11 월간 (개설 2026.04~)</div>
+  </header>
+  <div class="toolbar"><a href="index.html">📑 데이터 인덱스</a><a href="../index.html">🏠 전체 리포트</a><a href="https://blog.naver.com/manmin72" target="_blank">✍ 네이버 블로그</a></div>
+  <section class="kpis" id="kpis"></section>
+  <div class="insight" id="headline">로딩 중…</div>
+  <section class="grid">
+    <div class="card"><h2><span class="dot"></span>순방문자수(UV) 성장</h2><div class="cap" id="uvCap">월간 순방문자 · 2026.04 실질 개설 이후</div><div id="uvChart"></div></div>
+    <div class="card"><h2><span class="dot"></span>유입 채널 구성</h2><div class="cap">2026.11 월간 · 검색 계열 52.8%</div><div id="chanChart"></div></div>
+    <div class="card"><h2><span class="dot"></span>독자 성·연령 분포</h2><div class="cap">2026.11 조회 기준 · 40대 이상 80.3%</div><div id="ageChart"></div></div>
+    <div class="card"><h2><span class="dot"></span>카테고리 효율(편당 평균 조회)</h2><div class="cap">막대=편당 평균 조회 · 아래=편수·조회 합</div><div id="catChart"></div></div>
+    <div class="card tall"><h2><span class="dot"></span>조회수 상위 게시글 Top 8</h2><div class="cap">2026.11 월간 · 색상=카테고리</div><ol class="rank" id="topChart"></ol>
+      <div class="chips">
+        <span class="chip"><i style="background:#D4A017"></i>답사</span>
+        <span class="chip"><i style="background:#C8452F"></i>개인서사</span>
+        <span class="chip"><i style="background:#3E7CB1"></i>엔지니어링</span>
+        <span class="chip"><i style="background:#5FA98C"></i>장비/IT</span>
+      </div>
+    </div>
+  </section>
+  <div class="note" id="updnote">갱신 방법: 상단 DATA 객체 값만 매월 교체하면 모든 그래프가 자동 반영됩니다. 외부 서버·라이브러리 없이 단일 파일로 동작합니다.</div>
+  <footer>
+    MANMIN 답사·엔지니어링 · 건축사 김만민(#20072) ·
+    <a href="https://blog.naver.com/manmin72">blog.naver.com/manmin72</a> ·
+    <a href="https://manminkim-eng.github.io/KIMMANMIN/">엔지니어링 플랫폼</a> ·
+    <a href="https://www.youtube.com/@김만민-x8p">YouTube</a>
+    <div style="margin-top:6px">데이터: 네이버 블로그 통계 지표 다운로드 · 기준일 2026.12.01 · 외부 라이브러리 없이 동작</div>
+  </footer>
+</div>
+<div id="tip"></div>
+<script>
+/* ===== 매월 이 DATA 객체만 교체하면 갱신됩니다 (외부 CDN·폰트 불필요) ===== */
+var DATA={
+  period:"2026.11 월간 (개설 2026.04~)",
+  kpi:{uv:2204,uvGrowth:"전월 대비 -16%",useTime:"3,742",useDelta:"전월 4,496 (-17%)",neighbor:"+145",neighborDelta:"전월 +228",views:"2,641",viewsNote:"상위 100편 합계"},
+  uv:[{p:"04월",v:160},{p:"05월",v:448},{p:"06월",v:1070},{p:"07월",v:2160},{p:"08월",v:2989},{p:"09월",v:2269},{p:"10월",v:2638},{p:"11월",v:2204}],
+  channel:[["네이버검색",52.8,"#D4A017"],["네이버블로그/이웃",32.2,"#B8862F"],["네이버메인",3.8,"#5FA98C"],["Daum",6.9,"#3E7CB1"],["기타",4.3,"#5A6B85"]],
+  age:[["0-12",0,0],["13-18",3,11],["19-24",14,30],["25-29",44,87],["30-34",76,97],["35-39",86,92],["40-44",151,206],["45-49",136,184],["50-54",213,211],["55-59",180,171],["60-",520,233]],
+  cat:[["답사",71,1610,22.7,"#D4A017"],["엔지니어링",20,932,46.6,"#3E7CB1"],["개인서사",7,88,12.6,"#C8452F"],["장비/IT",2,11,5.5,"#5FA98C"]],
+  top:[["장애인 편의시설 설치기준 검토 도구",179,"#3E7CB1"],["홍콩 역사박물관·시계탑 (2부)",127,"#D4A017"],["건축허가조사 설계개요 PDF 조서",123,"#3E7CB1"],["오사카 간사이공항·오사카성 (1부)",101,"#D4A017"],["익산 K-김장문화축제·중앙체육공원",95,"#D4A017"],["위반건축물 양성화 12월 17일 시행",86,"#3E7CB1"],["고창 선운사 도솔암·내원궁 (2부)",84,"#D4A017"],["지내력 N값 허용지지력 산정",77,"#3E7CB1"]]
+};
+var C={gold:"#D4A017",ink:"#E9ECF2",muted:"#8A99B5",line:"#2A3F5F",panel:"#14233A",eng:"#3E7CB1",story:"#C8452F"};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function svg(w,h,inner){return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet">'+inner+'</svg>'}
+function T(x,y,t,o){o=o||{};return '<text x="'+x+'" y="'+y+'" fill="'+(o.fill||C.muted)+'" font-size="'+(o.s||11)+'" text-anchor="'+(o.a||'start')+'" '+(o.w?'font-weight="'+o.w+'"':'')+'>'+esc(t)+'</text>'}
+function fmt(n){return Number(n).toLocaleString()}
+/* 축 최대값: 데이터 최대값 이상인 가장 가까운 눈금값(1·1.2·1.5·2·2.5·3·3.5·4·5·6·8·10 ×10^n) */
+function nice(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p,s=[1,1.2,1.5,2,2.5,3,3.5,4,5,6,8,10];
+  for(var i=0;i<s.length;i++)if(m<=s[i]+1e-9)return s[i]*p;return 10*p}
+/* 증감 판정: 문구 속 첫 부호 있는 퍼센트(+16%, -3%)로 색 결정, 없으면 중립 */
+function trend(s){var m=String(s).match(/([+\-−])\s?\d+(\.\d+)?%/);return m?(m[1]==='+'?'up':'down'):''}
+
+/* 공통 툴팁: data-tip 속성을 가진 요소에 마우스를 올리면 표시 */
+(function(){var tip=document.getElementById('tip');
+  document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');
+    if(!t){tip.style.opacity=0;return}
+    tip.textContent=t.getAttribute('data-tip');tip.style.opacity=1;
+    var x=e.clientX+14,y=e.clientY+14,w=tip.offsetWidth;if(x+w>window.innerWidth-8)x=e.clientX-w-14;
+    tip.style.left=x+'px';tip.style.top=y+'px'});
+})();
+
+try{
+  document.getElementById('periodLabel').textContent=DATA.period;
+  document.getElementById('updnote').textContent="갱신 방법: 상단 DATA 객체 값만 매월 교체하면 모든 그래프가 자동 반영됩니다. 외부 서버·라이브러리 없이 단일 파일로 동작합니다.";
+  var k=DATA.kpi;
+  document.getElementById('kpis').innerHTML=[
+    ['순방문자수(월)',fmt(k.uv),k.uvGrowth],
+    ['조회수(월)',k.useTime,k.useDelta],
+    ['이웃 증가(월)',k.neighbor,k.neighborDelta],
+    ['상위 글 조회 합',k.views,k.viewsNote]
+  ].map(function(r){var t=trend(r[2]);
+    var d=t?'<span class="pill">'+(t==='up'?'▲ ':'▼ ')+esc(r[2].match(/[+\-−]\s?\d+(\.\d+)?%/)[0])+'</span>'+esc(r[2].replace(/\(?[+\-−]\s?\d+(\.\d+)?%\)?/,'').trim()):esc(r[2]);
+    return '<div class="kpi"><div class="k">'+r[0]+'</div><div class="v">'+r[1]+'</div><div class="d '+t+'">'+d+'</div></div>'}).join('');
+  document.getElementById('headline').innerHTML='핵심: 월 UV <b>2,638&#8594;2,204</b>(-16%), 조회수 <b>4,496&#8594;3,742</b>(-17%)로 감소. <b>엔지니어링</b> 글이 상위 글 조회의 <b>35.3%</b>(932회, 전월 6.2%)로 커졌고 편당 평균 <b>46.6</b>회로 답사기(22.7회)의 두 배. 1위는 <b>장애인 편의시설 검토 도구</b>(179회). 재방문자 <b>173&#8594;185</b>명, 평균 방문횟수 <b>1.34&#8594;1.43</b>. 네이버 검색 유입 <b>52.8%</b>(+2.3%p), PC 비중 <b>25.6&#8594;33.8%</b>. 개설 8개월 <b>160&#8594;2,204</b>.';
+
+  /* 1) UV 추이 — 축 자동, 최신월 강조, 최고점 표시 */
+  (function(){var d=DATA.uv,W=400,H=220,pl=40,pr=16,pt=22,pb=28;
+    var vmax=Math.max.apply(null,d.map(function(x){return x.v})),mx=nice(vmax*1.08),n=d.length,last=n-1;
+    var X=function(i){return pl+(W-pl-pr)*i/(n-1)},Y=function(v){return pt+(H-pt-pb)*(1-v/mx)};
+    var g='<defs><linearGradient id="uvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C.gold+'" stop-opacity=".32"/><stop offset="1" stop-color="'+C.gold+'" stop-opacity="0"/></linearGradient></defs>';
+    [0,mx/2,mx].forEach(function(v){var y=Y(v);g+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="'+C.line+'" stroke-dasharray="'+(v?'3 4':'0')+'"/>'+T(pl-6,y+3,fmt(v),{a:'end',s:10})});
+    var line=d.map(function(x,i){return (i?'L':'M')+X(i)+' '+Y(x.v)}).join(' ');
+    g+='<path d="'+line+' L'+X(last)+' '+(H-pb)+' L'+X(0)+' '+(H-pb)+' Z" fill="url(#uvg)"/><path d="'+line+'" fill="none" stroke="'+C.gold+'" stroke-width="3" stroke-linejoin="round"/>';
+    d.forEach(function(x,i){var cur=i===last,prev=i?d[i-1].v:null,ch=prev?Math.round((x.v-prev)/prev*100):null;
+      var tip=x.p+' '+fmt(x.v)+'명'+(ch===null?'':' (전월 '+(ch>=0?'+':'')+ch+'%)');
+      if(cur)g+='<circle cx="'+X(i)+'" cy="'+Y(x.v)+'" r="9" fill="'+C.gold+'" opacity=".25"/>';
+      g+='<circle data-tip="'+esc(tip)+'" cx="'+X(i)+'" cy="'+Y(x.v)+'" r="'+(cur?5.5:4)+'" fill="'+(cur?C.gold:C.panel)+'" stroke="'+C.gold+'" stroke-width="2.5"/>';
+      g+=T(X(i),Y(x.v)-11,fmt(x.v),{a:'middle',s:cur?12:10.5,fill:cur?C.gold:C.ink,w:700});
+      g+=T(X(i),H-9,x.p,{a:'middle',s:10.5,fill:cur?C.ink:C.muted,w:cur?700:0});
+      g+='<rect data-tip="'+esc(tip)+'" x="'+(X(i)-14)+'" y="'+pt+'" width="28" height="'+(H-pt-pb)+'" fill="transparent"/>';
+    });
+    document.getElementById('uvChart').innerHTML=svg(W,H,g);
+    var pk=d.reduce(function(a,b){return b.v>a.v?b:a});
+    document.getElementById('uvCap').textContent='월간 순방문자 · 2026.04 실질 개설 이후 · 최고 '+pk.p+' '+fmt(pk.v)+'명';
+  })();
+
+  /* 2) 유입 채널 — 도넛 중앙 문구를 1위 채널에서 자동 생성, 조각 간 간격 */
+  (function(){var d=DATA.channel,W=400,H=210,cx=105,cy=105,r=74,sw=28,cir=2*Math.PI*r,off=0,seg='',gap=1.5;
+    var tot=d.reduce(function(a,c){return a+c[1]},0);
+    d.forEach(function(c){var len=c[1]/tot*cir,vis=Math.max(len-gap,0.5);
+      seg+='<circle data-tip="'+esc(c[0]+' '+c[1]+'%')+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+c[2]+'" stroke-width="'+sw+'" stroke-dasharray="'+vis+' '+(cir-vis)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')"/>';off+=len});
+    var top=d.reduce(function(a,b){return b[1]>a[1]?b:a});
+    var ctr=T(cx,cy-4,top[1]+'%',{a:'middle',s:22,fill:C.ink,w:800})+T(cx,cy+16,top[0],{a:'middle',s:11});
+    var leg='',lh=30,ly=cy-(d.length-1)*lh/2;
+    d.forEach(function(c,i){var y=ly+i*lh,bw=110*c[1]/top[1];
+      leg+='<g data-tip="'+esc(c[0]+' '+c[1]+'%')+'"><rect x="218" y="'+(y-11)+'" width="10" height="10" rx="2" fill="'+c[2]+'"/>'+T(234,y-2,c[0],{fill:C.ink,s:11.5})+T(394,y-2,c[1]+'%',{a:'end',s:11.5,fill:C.ink,w:700});
+      leg+='<rect x="234" y="'+(y+4)+'" width="160" height="3" rx="1.5" fill="'+C.line+'"/><rect x="234" y="'+(y+4)+'" width="'+(160*c[1]/top[1])+'" height="3" rx="1.5" fill="'+c[2]+'"/></g>'});
+    document.getElementById('chanChart').innerHTML=svg(W,H,seg+ctr+leg);
+  })();
+
+  /* 3) 성·연령 피라미드 — 중앙 라벨 열 분리, 최대값 자동 스케일, 수치는 막대 끝 바깥 */
+  (function(){var rows=DATA.age,W=400,rh=15,gp=5,pt=30,H=pt+rows.length*(rh+gp)+4,cx=W/2,lab=22,half=W/2-lab-34;
+    var mx=Math.max.apply(null,rows.map(function(r){return Math.max(r[1],r[2])}))||1;
+    var g=T(cx-lab,14,'◀ 남',{s:11.5,fill:C.eng,a:'end',w:700})+T(cx+lab,14,'여 ▶',{s:11.5,fill:C.story,a:'start',w:700});
+    rows.forEach(function(r,i){var y=pt+i*(rh+gp),mw=half*r[1]/mx,fw=half*r[2]/mx,tip=r[0]+' · 남 '+r[1]+' / 여 '+r[2];
+      g+='<rect x="'+(cx-lab-half)+'" y="'+y+'" width="'+half+'" height="'+rh+'" fill="'+C.line+'" opacity=".25" rx="2"/><rect x="'+(cx+lab)+'" y="'+y+'" width="'+half+'" height="'+rh+'" fill="'+C.line+'" opacity=".25" rx="2"/>';
+      g+='<rect data-tip="'+esc(tip)+'" x="'+(cx-lab-mw)+'" y="'+y+'" width="'+mw+'" height="'+rh+'" fill="'+C.eng+'" rx="2"/>';
+      g+='<rect data-tip="'+esc(tip)+'" x="'+(cx+lab)+'" y="'+y+'" width="'+fw+'" height="'+rh+'" fill="'+C.story+'" rx="2"/>';
+      g+=T(cx,y+rh-3.5,r[0],{a:'middle',s:9.5,fill:C.ink});
+      if(r[1])g+=T(cx-lab-mw-4,y+rh-3.5,r[1],{a:'end',s:9.5});
+      if(r[2])g+=T(cx+lab+fw+4,y+rh-3.5,r[2],{s:9.5});
+    });
+    document.getElementById('ageChart').innerHTML=svg(W,H,g);
+  })();
+
+  /* 4) 카테고리 효율 — 축 자동, 막대 폭 제한, 편수·조회 합 병기 */
+  (function(){var d=DATA.cat,W=400,H=220,pl=26,pr=8,pb=44,pt=18;
+    var mx=nice(Math.max.apply(null,d.map(function(c){return c[3]}))*1.1),slot=(W-pl-pr)/d.length,bw=Math.min(58,slot-24);
+    var Y=function(v){return pt+(H-pt-pb)*(1-v/mx)};
+    var g='';[0,mx/2,mx].forEach(function(v){var y=Y(v);g+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="'+C.line+'" stroke-dasharray="'+(v?'3 4':'0')+'"/>'+T(pl-5,y+3,fmt(v),{a:'end',s:9.5})});
+    d.forEach(function(c,i){var cx=pl+slot*(i+.5),y=Y(c[3]),h=(H-pb)-y,tip=c[0]+' · '+c[1]+'편 · 조회 '+fmt(c[2])+'회 · 편당 '+c[3];
+      g+='<rect data-tip="'+esc(tip)+'" x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+c[4]+'" rx="4"/>';
+      g+=T(cx,y-6,c[3].toFixed(1),{a:'middle',s:12,fill:C.ink,w:700});
+      g+=T(cx,H-27,c[0],{a:'middle',s:11,fill:C.ink,w:700});
+      g+=T(cx,H-12,c[1]+'편 · '+fmt(c[2])+'회',{a:'middle',s:9.5});
+    });
+    document.getElementById('catChart').innerHTML=svg(W,H,g);
+  })();
+
+  /* 5) 상위 게시글 — HTML 막대(모바일 가독), 최대값 자동 스케일 */
+  (function(){var d=DATA.top,mx=Math.max.apply(null,d.map(function(t){return t[1]}));
+    document.getElementById('topChart').innerHTML=d.map(function(t,i){
+      return '<li data-tip="'+esc(t[0]+' · '+fmt(t[1])+'회')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(t[0])+'</span>'+
+        '<span class="tr"><span class="bar" style="width:calc((100% - 44px) * '+(t[1]/mx).toFixed(4)+');background:'+t[2]+'"></span><span class="val">'+fmt(t[1])+'</span></span></li>'}).join('');
+  })();
+}catch(e){
+  document.getElementById('headline').innerHTML='렌더링 오류: '+esc(e.message);
+}
+</script>
+</body>
+</html>

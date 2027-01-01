@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANMIN 블로그 성과 대시보드</title>
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#0B1626"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="민블로그">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#17305C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="민블로그">
 <style>
   :root{
-    --bg:#0B1626; --panel:#14233A; --panel2:#1B2E4A; --line:#2A3F5F;
-    --gold:#D4A017; --ink:#E9ECF2; --muted:#8A99B5;
-    --c-tour:#D4A017; --c-story:#C8452F; --c-eng:#3E7CB1; --c-gear:#5FA98C;
+    --bg:#EEF2F7; --panel:#FFFFFF; --panel2:#F4F7FB; --line:#D9E0EA;
+    --gold:#C98500; --ink:#16233A; --muted:#56647A;
+    --c-tour:#C98500; --c-story:#C8452F; --c-eng:#3E7CB1; --c-gear:#2E9C7C;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);
@@ -31,7 +31,7 @@
   .kpi::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:var(--gold)}
   .kpi .k{color:var(--muted);font-size:12px}
   .kpi .v{font-size:27px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
-  .kpi .d{font-size:11.5px;margin-top:3px;color:#6BD08A}
+  .kpi .d{font-size:11.5px;margin-top:3px;color:#00700F}
   .kpi .d.flat{color:var(--muted)}
   .insight{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:4px solid var(--gold);
     border-radius:12px;padding:15px 18px;margin:14px 0 20px;font-size:13.5px}
@@ -50,6 +50,13 @@
   footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
   footer a{color:var(--gold);text-decoration:none}
   @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.card.tall{grid-column:span 1}h1{font-size:20px}}
+  /* 밝은 배경(2027-01-01) */
+  :root{--gold:#9A6200}
+  body{background-image:none}
+  header{align-items:center;background:#17305C;color:#fff;border-bottom:0;border-radius:12px;padding:16px 20px}
+  header .sub{color:#C9D6EA} header .period{color:#fff;border-color:rgba(255,255,255,.45)}
+  #ageChart text[text-anchor="middle"]{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .wrap{padding-top:16px} .card h2{color:#17305C} .kpi,.card{box-shadow:0 1px 2px rgba(23,48,92,.05)}
 </style>
 <script data-goatcounter="https://manmin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
 <body>
@@ -71,10 +78,10 @@
     <div class="card"><h2><span class="dot"></span>카테고리 효율(편당 평균 조회)</h2><div class="cap">막대=평균 조회 · 괄호=편수</div><div id="catChart"></div></div>
     <div class="card tall"><h2><span class="dot"></span>조회수 상위 게시글 Top 8</h2><div class="cap">2026.07 월간 · 색상=카테고리</div><div id="topChart"></div>
       <div class="chips">
-        <span class="chip"><i style="background:#D4A017"></i>답사</span>
+        <span class="chip"><i style="background:#C98500"></i>답사</span>
         <span class="chip"><i style="background:#C8452F"></i>개인서사</span>
         <span class="chip"><i style="background:#3E7CB1"></i>엔지니어링</span>
-        <span class="chip"><i style="background:#5FA98C"></i>장비/IT</span>
+        <span class="chip"><i style="background:#2E9C7C"></i>장비/IT</span>
       </div>
     </div>
   </section>
@@ -93,12 +100,12 @@ var DATA={
   period:"2026.07 월간 (개설 2026.04~)",
   kpi:{uv:2160,uvGrowth:"전월 대비 +102%",useTime:"3,241",useDelta:"전월 1,521 (+113%)",neighbor:"+194",neighborDelta:"전월 +37",views:"2,545",viewsNote:"상위 75편 합계"},
   uv:[{p:"04월",v:160},{p:"05월",v:448},{p:"06월",v:1070},{p:"07월",v:2160}],
-  channel:[["네이버검색",49.2,"#D4A017"],["네이버블로그/이웃",28.9,"#B8862F"],["Daum",14.7,"#3E7CB1"],["네이버메인",3.5,"#5FA98C"],["기타",3.8,"#5A6B85"]],
+  channel:[["네이버검색",49.2,"#C98500"],["네이버블로그/이웃",28.9,"#8A6414"],["Daum",14.7,"#3E7CB1"],["네이버메인",3.5,"#2E9C7C"],["기타",3.8,"#5A6B85"]],
   age:[["13-18",5,14],["19-24",11,34],["25-29",28,94],["30-34",47,96],["35-39",89,124],["40-44",129,161],["45-49",202,126],["50-54",117,225],["55-59",193,113],["60-",361,158]],
-  cat:[["답사",32,1895,59.2,"#D4A017"],["장비/IT",2,76,38.0,"#5FA98C"],["개인서사",10,359,35.9,"#C8452F"],["엔지니어링",31,215,6.9,"#3E7CB1"]],
-  top:[["남원 몽심재·광한루원·실상사",261,"#D4A017"],["완주 송광사·위봉사·위봉폭포",140,"#D4A017"],["1,871시간·건축사 시험 도전기",131,"#C8452F"],["익산 근대답사(익옥수리조합·춘포역)",122,"#D4A017"],["익산 보석박물관·주얼펠리스",111,"#D4A017"],["군산 시간여행 해망굴~수시탑",104,"#C8452F"],["여산 백지사터·나바위성당·두동교회",103,"#D4A017"],["남원 교룡산성·남원읍성·만인의총",103,"#D4A017"]]
+  cat:[["답사",32,1895,59.2,"#C98500"],["장비/IT",2,76,38.0,"#2E9C7C"],["개인서사",10,359,35.9,"#C8452F"],["엔지니어링",31,215,6.9,"#3E7CB1"]],
+  top:[["남원 몽심재·광한루원·실상사",261,"#C98500"],["완주 송광사·위봉사·위봉폭포",140,"#C98500"],["1,871시간·건축사 시험 도전기",131,"#C8452F"],["익산 근대답사(익옥수리조합·춘포역)",122,"#C98500"],["익산 보석박물관·주얼펠리스",111,"#C98500"],["군산 시간여행 해망굴~수시탑",104,"#C8452F"],["여산 백지사터·나바위성당·두동교회",103,"#C98500"],["남원 교룡산성·남원읍성·만인의총",103,"#C98500"]]
 };
-var C={gold:"#D4A017",ink:"#E9ECF2",muted:"#8A99B5",line:"#2A3F5F",eng:"#3E7CB1",story:"#C8452F"};
+var C={gold:"#9A6200",ink:"#16233A",muted:"#56647A",line:"#D9E0EA",eng:"#3E7CB1",story:"#C8452F"};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function svg(w,h,inner){return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet">'+inner+'</svg>'}
 function T(x,y,t,o){o=o||{};return '<text x="'+x+'" y="'+y+'" fill="'+(o.fill||C.muted)+'" font-size="'+(o.s||11)+'" text-anchor="'+(o.a||'start')+'" '+(o.w?'font-weight="'+o.w+'"':'')+'>'+esc(t)+'</text>'}
@@ -122,7 +129,7 @@ try{
     var line=xs.map(function(x,i){return (i?'L':'M')+x+' '+ys[i]}).join(' ');
     var area=line+' L'+xs[xs.length-1]+' '+(H-pb)+' L'+xs[0]+' '+(H-pb)+' Z';
     var pts='';DATA.uv.forEach(function(d,i){pts+='<circle cx="'+xs[i]+'" cy="'+ys[i]+'" r="4.5" fill="'+C.gold+'"/>'+T(xs[i],ys[i]-9,d.v.toLocaleString(),{a:'middle',s:11,fill:C.ink,w:700})+T(xs[i],H-10,d.p,{a:'middle',s:11})});
-    document.getElementById('uvChart').innerHTML=svg(W,H,g+'<path d="'+area+'" fill="rgba(212,160,23,.15)"/><path d="'+line+'" fill="none" stroke="'+C.gold+'" stroke-width="3"/>'+pts);
+    document.getElementById('uvChart').innerHTML=svg(W,H,g+'<path d="'+area+'" fill="rgba(201,133,0,.15)"/><path d="'+line+'" fill="none" stroke="'+C.gold+'" stroke-width="3"/>'+pts);
   })();
 
   (function(){var W=400,H=210,cx=110,cy=105,r=74,sw=30,cir=2*Math.PI*r,off=0,seg='';

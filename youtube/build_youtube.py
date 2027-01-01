@@ -30,8 +30,8 @@ CATS = {
     "기기":       ("⑥ 기기 유형",     "dist"),
     "구독상태":   ("⑦ 구독 상태",     "dist"),
 }
-CATCOLOR = {"①": "#E23B2E", "②": "#E23B2E", "③": "#3E7CB1", "④": "#5FA98C",
-            "⑤": "#C8452F", "⑥": "#8A99B5", "⑦": "#D4A017"}
+CATCOLOR = {"①": "#E23B2E", "②": "#E23B2E", "③": "#3E7CB1", "④": "#2E9C7C",
+            "⑤": "#C8452F", "⑥": "#6B7A90", "⑦": "#C98500"}
 ORDER = ["① 채널 개요", "② 영상 순위", "③ 트래픽 소스", "④ 시청 지역",
          "⑤ 시청자 프로필", "⑥ 기기 유형", "⑦ 구독 상태"]
 
@@ -83,10 +83,10 @@ def fmt(x):
 def head_tags(rel):
     return ('<link rel="manifest" href="' + rel + 'manifest.webmanifest">'
             '<link rel="apple-touch-icon" href="' + rel + 'assets/icon-180.png">'
-            '<meta name="theme-color" content="#0B1626">'
+            '<meta name="theme-color" content="#17305C">'
             '<meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes">'
-            '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
             '<meta name="apple-mobile-web-app-title" content="MANMIN YouTube">'
             '<script data-goatcounter="https://manmin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>')
 
@@ -201,7 +201,7 @@ def build_month(src, month, period):
         items = cats.get(cat) or []
         if not items:
             continue
-        color = CATCOLOR.get(cat[0], "#8A99B5")
+        color = CATCOLOR.get(cat[0], "#6B7A90")
         trs = ""
         for name, kv, folder, files in items:
             dls = " ".join(
@@ -226,7 +226,7 @@ def build_month(src, month, period):
 
     total = sum(len(v) for v in cats.values())
     doc = render(PAGE, title="MANMIN 유튜브 분석 · " + period, period=period, total=str(total),
-                 kpis=kpihtml, sections=sec or '<p style="color:#8A99B5">등록된 데이터가 없습니다. data/ 하위에 카테고리 폴더(개요/콘텐츠/…)를 넣어주세요.</p>',
+                 kpis=kpihtml, sections=sec or '<p style="color:var(--muted)">등록된 데이터가 없습니다. data/ 하위에 카테고리 폴더(개요/콘텐츠/…)를 넣어주세요.</p>',
                  fav="../assets/favicon.svg", pwa=head_tags("../"))
     open(os.path.join(mdir, "index.html"), "w", encoding="utf-8").write(doc)
     print(f"[OK] {month}/index.html  ({total}개 카테고리)")
@@ -249,6 +249,13 @@ def _read_csv(path):
         try: return pd.read_csv(path, encoding=enc)
         except Exception: continue
     return None
+
+def provisional(month):
+    """월 페이지의 기간 문구에 적힌 잠정 구간. 확정본으로 다시 만들면 문구가 없어져 차트 표시도 사라진다."""
+    p=os.path.join(REPO,month,"index.html")
+    if not os.path.exists(p): return None
+    m=re.search(r'<div class="period">[^<(]*\(([^)<]*잠정[^)<]*)\)', open(p,encoding="utf-8").read())
+    return m.group(1) if m else None
 
 def collect_trend():
     """월별 개요/Totals.csv 에서 KPI 추이를, 콘텐츠/Table data.csv 에서 영상별 월간 조회수를 모은다."""
@@ -277,7 +284,8 @@ def collect_trend():
                     items.setdefault(t,{})[mo]=int(v)
     allm=sorted({m for k in series for m in series[k]})
     if not allm: return None
-    return {"metrics":YT_METRICS,"months":allm,"series":series,
+    notes={m:provisional(m) for m in allm if provisional(m)}
+    return {"metrics":YT_METRICS,"months":allm,"series":series,"notes":notes,
             "items":[{"t":t,"v":v} for t,v in items.items()]}
 
 def build_landing():
@@ -291,45 +299,15 @@ def build_landing():
                   f'<div class="mk">월간 분석 · 카테고리 {n}종</div><div class="go">열기 →</div></a>')
     tr = collect_trend()
     trend = trendkit.panel_html(tr, "월별 성장 추이",
-             "지표 탭·기간을 바꿔 보세요. 차트에 마우스를 올리면 전월 대비 증감이 나옵니다.",
-             "영상") if tr else ""
-    doc = render(LANDING, cards=cards or '<p style="color:#8A99B5">아직 등록된 월간 리포트가 없습니다.</p>',
+             "지표 탭·기간을 바꿔 보세요. 막대를 가리키거나 누르면 전월 대비 증감이 나옵니다.",
+             "영상 제목") if tr else ""
+    doc = render(LANDING, cards=cards or '<p style="color:var(--muted)">아직 등록된 월간 리포트가 없습니다.</p>',
                  n=str(len(months)), fav="assets/favicon.svg", pwa=head_tags(""), trend=trend)
     open(os.path.join(REPO, "index.html"), "w", encoding="utf-8").write(doc)
     print(f"[OK] landing index.html  ({len(months)}개월)")
 
 
-STYLE = """
- :root{--bg:#0B1626;--panel:#14233A;--panel2:#1B2E4A;--line:#2A3F5F;--gold:#E23B2E;--ink:#E9ECF2;--muted:#8A99B5}
- *{box-sizing:border-box;margin:0;padding:0}
- body{background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;line-height:1.5;
-  background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:44px 44px}
- .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 56px}
- header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:2px solid var(--gold);padding-bottom:16px}
- .brand{display:flex;align-items:center;gap:12px} .brand img{width:38px;height:38px}
- h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
- .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
- .period{color:var(--gold);font-size:12.5px}
- .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
- .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
- .kpi::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:var(--gold)}
- .kpi .k{color:var(--muted);font-size:11px} .kpi .v{font-size:21px;font-weight:800;margin-top:3px}
- .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
- .toolbar a{font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
- .toolbar a:hover{border-color:var(--gold)}
- .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
- .card h2{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
- .card h2 .dot{width:9px;height:9px;border-radius:2px;flex:none} .card h2 .cnt{color:var(--muted);font-size:11.5px;font-weight:500}
- table{width:100%;border-collapse:collapse;font-size:12.5px}
- th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;border-bottom:1px solid var(--line);padding:6px 8px}
- td{border-bottom:1px solid rgba(42,63,95,.5);padding:8px} td.nm{font-weight:600;min-width:120px}
- td.kv b{color:var(--gold)}
- td.dl a{color:var(--gold);text-decoration:none;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap;margin-right:4px}
- td.dl a:hover{border-color:var(--gold)}
- footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
- footer a{color:var(--gold);text-decoration:none}
- @media(max-width:520px){.kpis{grid-template-columns:repeat(1,1fr)}}
-"""
+STYLE = trendkit.base_css("#C02A2B", "#D73435", "#F2A3A3", 3)
 
 PAGE = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -354,16 +332,6 @@ LANDING = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANMIN 유튜브 리포트</title><link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
 <style>""" + STYLE + """
- .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
- .mcard{display:block;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:18px 20px;text-decoration:none;color:var(--ink);transition:.15s}
- .mcard:hover{border-color:var(--gold);transform:translateY(-2px)}
- .mcard .mv{font-size:26px;font-weight:800;letter-spacing:-.5px}
- .mcard .mk{color:var(--muted);font-size:12px;margin-top:4px} .mcard .go{color:var(--gold);font-size:12px;margin-top:12px}
- .lead{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:15px 18px;margin-top:16px;font-size:13.5px}
- .chtabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
- .ct{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 16px;text-decoration:none}
- .ct.active{color:#0B1626;background:var(--gold);border-color:var(--gold)}
- .ct:hover{border-color:var(--gold)}
 </style></head><body><div class="wrap">
  <header><div class="brand"><img src="{fav}" alt="MANMIN"><div>
    <h1>MANMIN 유튜브 성과 리포트</h1>

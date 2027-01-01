@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANMIN 블로그 성과 대시보드</title>
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#0B1626"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="민블로그">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#17305C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="민블로그">
 <style>
   :root{
-    --bg:#0B1626; --panel:#14233A; --panel2:#1B2E4A; --line:#2A3F5F;
-    --gold:#D4A017; --ink:#E9ECF2; --muted:#8A99B5;
-    --up:#6BD08A; --down:#E8766A;
-    --c-tour:#D4A017; --c-story:#C8452F; --c-eng:#3E7CB1; --c-gear:#5FA98C;
+    --bg:#EEF2F7; --panel:#FFFFFF; --panel2:#F4F7FB; --line:#D9E0EA;
+    --gold:#C98500; --ink:#16233A; --muted:#56647A;
+    --up:#00700F; --down:#C02A2B;
+    --c-tour:#C98500; --c-story:#C8452F; --c-eng:#3E7CB1; --c-gear:#2E9C7C;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);
@@ -59,13 +59,20 @@
   .rank .bar{height:20px;border-radius:4px;flex:none;min-width:4px}
   .rank .val{font-weight:700;font-variant-numeric:tabular-nums}
   .rank li:first-child .nm{font-weight:700}
-  #tip{position:fixed;z-index:10;pointer-events:none;background:#0E1B2E;border:1px solid var(--gold);color:var(--ink);
-    font-size:12px;border-radius:8px;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .12s;white-space:nowrap}
+  #tip{position:fixed;z-index:10;pointer-events:none;background:#FFFFFF;border:1px solid var(--gold);color:var(--ink);
+    font-size:12px;border-radius:8px;padding:6px 10px;box-shadow:0 6px 18px rgba(23,48,92,.18);opacity:0;transition:opacity .12s;white-space:nowrap}
   .note{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:12px 15px;color:var(--muted);font-size:11.5px;margin-top:16px}
   footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
   footer a{color:var(--gold);text-decoration:none}
   @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.card.tall{grid-column:span 1}h1{font-size:20px}
     .kpi{padding:14px 14px}.kpi .v{font-size:24px}.rank li{grid-template-columns:18px minmax(0,1fr);row-gap:4px}.rank .tr{grid-column:2}}
+  /* 밝은 배경(2027-01-01) */
+  :root{--gold:#9A6200}
+  body{background-image:none}
+  header{align-items:center;background:#17305C;color:#fff;border-bottom:0;border-radius:12px;padding:16px 20px}
+  header .sub{color:#C9D6EA} header .period{color:#fff;border-color:rgba(255,255,255,.45)}
+  #ageChart text[text-anchor="middle"]{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+  .wrap{padding-top:16px} .card h2{color:#17305C} .kpi,.card{box-shadow:0 1px 2px rgba(23,48,92,.05)}
 </style>
 <script data-goatcounter="https://manmin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
 <body>
@@ -87,10 +94,10 @@
     <div class="card"><h2><span class="dot"></span>카테고리 효율(편당 평균 조회)</h2><div class="cap">막대=편당 평균 조회 · 아래=편수·조회 합</div><div id="catChart"></div></div>
     <div class="card tall"><h2><span class="dot"></span>조회수 상위 게시글 Top 8</h2><div class="cap">2026.12 월간 · 색상=카테고리</div><ol class="rank" id="topChart"></ol>
       <div class="chips">
-        <span class="chip"><i style="background:#D4A017"></i>답사</span>
+        <span class="chip"><i style="background:#C98500"></i>답사</span>
         <span class="chip"><i style="background:#C8452F"></i>개인서사</span>
         <span class="chip"><i style="background:#3E7CB1"></i>엔지니어링</span>
-        <span class="chip"><i style="background:#5FA98C"></i>장비/IT</span>
+        <span class="chip"><i style="background:#2E9C7C"></i>장비/IT</span>
       </div>
     </div>
   </section>
@@ -110,12 +117,12 @@ var DATA={
   period:"2026.12 월간 (개설 2026.04~)",
   kpi:{uv:2251,uvGrowth:"전월 대비 +2%",useTime:"4,322",useDelta:"전월 3,742 (+15%)",neighbor:"+186",neighborDelta:"전월 +145",views:"2,879",viewsNote:"상위 100편 합계"},
   uv:[{p:"04월",v:160},{p:"05월",v:448},{p:"06월",v:1070},{p:"07월",v:2160},{p:"08월",v:2989},{p:"09월",v:2269},{p:"10월",v:2638},{p:"11월",v:2204},{p:"12월",v:2251}],
-  channel:[["네이버검색",48.2,"#D4A017"],["네이버블로그/이웃",37.4,"#B8862F"],["네이버메인",3.2,"#5FA98C"],["Daum",5.9,"#3E7CB1"],["기타",5.3,"#5A6B85"]],
+  channel:[["네이버검색",48.2,"#C98500"],["네이버블로그/이웃",37.4,"#8A6414"],["네이버메인",3.2,"#2E9C7C"],["Daum",5.9,"#3E7CB1"],["기타",5.3,"#5A6B85"]],
   age:[["0-12",0,0],["13-18",3,6],["19-24",17,29],["25-29",45,85],["30-34",64,90],["35-39",76,107],["40-44",180,160],["45-49",222,148],["50-54",274,238],["55-59",251,303],["60-",567,242]],
-  cat:[["답사",57,1057,18.5,"#D4A017"],["엔지니어링",31,1451,46.8,"#3E7CB1"],["개인서사",10,352,35.2,"#C8452F"],["장비/IT",2,19,9.5,"#5FA98C"]],
-  top:[["겨울 콘크리트 타설 (시공노트)",143,"#3E7CB1"],["개략공사비 웹도구",122,"#3E7CB1"],["완주 삼례문화예술촌",117,"#D4A017"],["건축허가조사 설계개요 PDF 조서",92,"#3E7CB1"],["익산 원불교 익산성지·종법실·대각전",85,"#D4A017"],["지붕 눈 무게 (시공노트)",83,"#3E7CB1"],["익산 아가페정원·메타세쿼이아길",81,"#D4A017"],["이리 신광교회 설계 회고 (6부)",80,"#C8452F"]]
+  cat:[["답사",57,1057,18.5,"#C98500"],["엔지니어링",31,1451,46.8,"#3E7CB1"],["개인서사",10,352,35.2,"#C8452F"],["장비/IT",2,19,9.5,"#2E9C7C"]],
+  top:[["겨울 콘크리트 타설 (시공노트)",143,"#3E7CB1"],["개략공사비 웹도구",122,"#3E7CB1"],["완주 삼례문화예술촌",117,"#C98500"],["건축허가조사 설계개요 PDF 조서",92,"#3E7CB1"],["익산 원불교 익산성지·종법실·대각전",85,"#C98500"],["지붕 눈 무게 (시공노트)",83,"#3E7CB1"],["익산 아가페정원·메타세쿼이아길",81,"#C98500"],["이리 신광교회 설계 회고 (6부)",80,"#C8452F"]]
 };
-var C={gold:"#D4A017",ink:"#E9ECF2",muted:"#8A99B5",line:"#2A3F5F",panel:"#14233A",eng:"#3E7CB1",story:"#C8452F"};
+var C={gold:"#9A6200",ink:"#16233A",muted:"#56647A",line:"#D9E0EA",panel:"#FFFFFF",eng:"#3E7CB1",story:"#C8452F"};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function svg(w,h,inner){return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet">'+inner+'</svg>'}
 function T(x,y,t,o){o=o||{};return '<text x="'+x+'" y="'+y+'" fill="'+(o.fill||C.muted)+'" font-size="'+(o.s||11)+'" text-anchor="'+(o.a||'start')+'" '+(o.w?'font-weight="'+o.w+'"':'')+'>'+esc(t)+'</text>'}

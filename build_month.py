@@ -20,10 +20,10 @@ import trendkit
 def head_tags(rel):
     return ('<link rel="manifest" href="'+rel+'manifest.webmanifest">'
             '<link rel="apple-touch-icon" href="'+rel+'assets/icon-180.png">'
-            '<meta name="theme-color" content="#0B1626">'
+            '<meta name="theme-color" content="#17305C">'
             '<meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes">'
-            '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
             '<meta name="apple-mobile-web-app-title" content="민블로그">'
             '<script data-goatcounter="https://manmin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>')
 
@@ -60,7 +60,7 @@ DISPLAY_NAME={
  "이웃방문현황":"이웃방문현황(서로이웃)",
  "이웃증감수":"이웃증감수(추가수)",
 }
-CATCOLOR={"①":"#D4A017","②":"#3E7CB1","③":"#C8452F","④":"#D4A017","⑤":"#5FA98C","⑥":"#8A99B5","⑦":"#B07AA1"}
+CATCOLOR={"①":"#C98500","②":"#3E7CB1","③":"#C8452F","④":"#C98500","⑤":"#2E9C7C","⑥":"#6B7A90","⑦":"#B07AA1"}
 ORDER=["① 트래픽·방문","② 유입·환경","③ 독자 프로필","④ 콘텐츠 순위","⑤ 이웃·구독","⑥ 영상","⑦ 생산성·벤치마크"]
 
 def read(f):
@@ -142,7 +142,7 @@ def build_month(src, month, period):
     for cat in ORDER+["기타"]:
         items=cats.get(cat) or []
         if not items: continue
-        color=CATCOLOR.get(cat[0],"#8A99B5")
+        color=CATCOLOR.get(cat[0],"#6B7A90")
         trs=""
         for name,kv,per,fname in items:
             disp=DISPLAY_NAME.get(name,name)
@@ -235,46 +235,15 @@ def build_landing():
                 f'<div class="mk">월간 분석 · 지표 {n}종</div><div class="go">열기 →</div></a>')
     tr=collect_trend()
     trend=trendkit.panel_html(tr, "월별 성장 추이",
-            "지표 탭·기간을 바꿔 보세요. 차트에 마우스를 올리면 전월 대비 증감이 나옵니다.",
-            "게시글") if tr else ""
-    doc=render(LANDING, cards=cards or '<p style="color:#8A99B5">아직 등록된 월간 리포트가 없습니다.</p>',
+            "지표 탭·기간을 바꿔 보세요. 막대를 가리키거나 누르면 전월 대비 증감이 나옵니다.",
+            "게시글 제목") if tr else ""
+    doc=render(LANDING, cards=cards or '<p style="color:var(--muted)">아직 등록된 월간 리포트가 없습니다.</p>',
                        n=str(len(months)), fav="assets/favicon.svg", pwa=head_tags(""), trend=trend)
     open(os.path.join(REPO,"index.html"),"w",encoding="utf-8").write(doc)
     print(f"[OK] landing index.html  ({len(months)}개월)")
 
 # ---------- 템플릿 ----------
-STYLE="""
- :root{--bg:#0B1626;--panel:#14233A;--panel2:#1B2E4A;--line:#2A3F5F;--gold:#D4A017;--ink:#E9ECF2;--muted:#8A99B5}
- *{box-sizing:border-box;margin:0;padding:0}
- body{background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;line-height:1.5;
-  background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:44px 44px}
- .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 56px}
- header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:2px solid var(--gold);padding-bottom:16px}
- .brand{display:flex;align-items:center;gap:12px} .brand img{width:38px;height:38px}
- h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
- .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
- .period{color:var(--gold);font-size:12.5px}
- .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:20px 0}
- .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
- .kpi::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;background:var(--gold)}
- .kpi .k{color:var(--muted);font-size:11px} .kpi .v{font-size:21px;font-weight:800;margin-top:3px}
- .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
- .toolbar a{font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
- .toolbar a:hover{border-color:var(--gold)}
- .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
- .card h2{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
- .card h2 .dot{width:9px;height:9px;border-radius:2px;flex:none} .card h2 .cnt{color:var(--muted);font-size:11.5px;font-weight:500}
- table{width:100%;border-collapse:collapse;font-size:12.5px}
- th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;border-bottom:1px solid var(--line);padding:6px 8px}
- td{border-bottom:1px solid rgba(42,63,95,.5);padding:8px} td.nm{font-weight:600;min-width:120px}
- td.kv b{color:var(--gold)} td.nt{color:var(--muted);font-size:11.5px}
- td.dl a{color:var(--gold);text-decoration:none;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
- td.dl a:hover{border-color:var(--gold)}
- footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
- footer a{color:var(--gold);text-decoration:none}
- @media(max-width:860px){.kpis{grid-template-columns:repeat(3,1fr)}td.nt{display:none}th:nth-child(3){display:none}}
- @media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
-"""
+STYLE=trendkit.base_css("#9A6200","#B87900","#F2C766",6)
 
 PAGE="""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -317,16 +286,6 @@ LANDING="""<!DOCTYPE html>
 <meta name="twitter:image" content="https://manminkim-eng.github.io/manmin-blog-report/og-card.jpg">
 <link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
 <style>"""+STYLE+"""
- .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
- .mcard{display:block;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:18px 20px;text-decoration:none;color:var(--ink);transition:.15s}
- .mcard:hover{border-color:var(--gold);transform:translateY(-2px)}
- .mcard .mv{font-size:26px;font-weight:800;letter-spacing:-.5px}
- .mcard .mk{color:var(--muted);font-size:12px;margin-top:4px} .mcard .go{color:var(--gold);font-size:12px;margin-top:12px}
- .lead{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:15px 18px;margin-top:16px;font-size:13.5px}
- .chtabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
- .ct{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 16px;text-decoration:none}
- .ct.active{color:#0B1626;background:var(--gold);border-color:var(--gold)}
- .ct:hover{border-color:var(--gold)}
 </style></head><body><div class="wrap">
  <header><div class="brand"><img src="{fav}" alt="MANMIN"><div>
    <h1>MANMIN 블로그 성과 리포트</h1>
@@ -345,10 +304,10 @@ LANDING="""<!DOCTYPE html>
  <button type="button" class="ib-close" id="ib-close">닫기</button></div></div>
 <style>
  .hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
- .ib-btn{font:inherit;font-size:12.5px;font-weight:700;color:#0B1626;background:var(--gold);border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+ .ib-btn{font:inherit;font-size:12.5px;font-weight:700;color:var(--navy);background:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
  .ib-btn[hidden],.ib-modal[hidden]{display:none}
- .ib-modal{position:fixed;inset:0;background:rgba(5,10,20,.72);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
- .ib-box{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;max-width:420px;width:100%;padding:18px;font-size:13.5px}
+ .ib-modal{position:fixed;inset:0;background:rgba(23,48,92,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+ .ib-box{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--fill);border-radius:14px;max-width:420px;width:100%;padding:18px;font-size:13.5px}
  .ib-box h3{font-size:15px;margin-bottom:10px}
  .ib-box p{margin-bottom:8px}
  .ib-box ol{padding-left:20px;line-height:1.9}

@@ -14,6 +14,8 @@ from datetime import datetime, timedelta
 CODE = "manmin"
 API = "https://{}.goatcounter.com/api/v0".format(CODE)
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import trendkit
 
 # ── 경로 → 채널 분류 규칙 (앞에서부터 먼저 맞는 것 적용) ────────────────
 CHANNELS = [
@@ -140,53 +142,21 @@ def fmt(n):
     return "{:,}".format(int(n or 0))
 
 
-# ── 스타일 (블로그·유튜브 리포트와 동일 톤, 액센트만 엔지니어링 블루) ──
-ACC = "#2FA8D5"
-STYLE = """
- :root{--bg:#0B1626;--panel:#14233A;--panel2:#1B2E4A;--line:#2A3F5F;--acc:%s;--ink:#E9ECF2;--muted:#8A99B5}
- *{box-sizing:border-box;margin:0;padding:0}
- body{background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;line-height:1.5;
-  background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:44px 44px}
- .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 56px}
- header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;border-bottom:2px solid var(--acc);padding-bottom:16px}
- .brand{display:flex;align-items:center;gap:12px} .brand img{width:38px;height:38px}
- h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
- .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
- .period{color:var(--acc);font-size:12.5px}
- .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
- .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
- .kpi::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%%;background:var(--acc)}
- .kpi .k{color:var(--muted);font-size:11px} .kpi .v{font-size:21px;font-weight:800;margin-top:3px}
- .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
- .toolbar a{font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
- .toolbar a:hover{border-color:var(--acc)}
- .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
- .card h2{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
- .card h2 .dot{width:9px;height:9px;border-radius:2px;flex:none;background:var(--acc)}
- .card h2 .cnt{color:var(--muted);font-size:11.5px;font-weight:500}
- table{width:100%%;border-collapse:collapse;font-size:12.5px}
- th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;border-bottom:1px solid var(--line);padding:6px 8px}
- td{border-bottom:1px solid rgba(42,63,95,.5);padding:8px} td.nm{font-weight:600;min-width:120px}
- td.num{text-align:right;font-variant-numeric:tabular-nums} td.num b{color:var(--acc)}
- td.nt{color:var(--muted);font-size:11.5px}
+# ── 스타일·차트는 ../trendkit.py 공통 원본을 쓴다 ──
+STYLE = trendkit.base_css("#1D66BC", "#257DE0", "#84B9F3", 5) + """
  .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px}
- .bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;min-width:60px}
- .bar i{display:block;height:100%%;background:var(--acc)}
- footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
- footer a{color:var(--acc);text-decoration:none}
- .chtabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
- .ct{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 16px;text-decoration:none}
- .ct.active{color:#0B1626;background:var(--acc);border-color:var(--acc)}
- .ct:hover{border-color:var(--acc)}
- .lead{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:15px 18px;margin-top:16px;font-size:13.5px}
- .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
- .mcard{display:block;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:18px 20px;text-decoration:none;color:var(--ink);transition:.15s}
- .mcard:hover{border-color:var(--acc);transform:translateY(-2px)}
- .mcard .mv{font-size:26px;font-weight:800;letter-spacing:-.5px}
- .mcard .mk{color:var(--muted);font-size:12px;margin-top:4px} .mcard .go{color:var(--acc);font-size:12px;margin-top:12px}
- @media(max-width:860px){.kpis{grid-template-columns:repeat(3,1fr)}td.nt{display:none}}
- @media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
-""" % ACC
+ .bar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;min-width:60px}
+ .bar i{display:block;height:100%;background:var(--fill)}
+ .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .g2 .card{margin:0} .g2 .full{grid-column:1/-1}
+ .g2 .card h2{margin-bottom:0} .g2 .s{font-size:12px;color:var(--muted);margin-bottom:8px}
+ .lg{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-bottom:4px}
+ .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+ .tb th,.tb td{text-align:right;padding:6px;font-variant-numeric:tabular-nums} .tb th:first-child,.tb td:first-child{text-align:left}
+ .tb td.h{border:2px solid #fff;border-radius:6px}
+ .pts{padding-left:18px;font-size:13px} .pts li{margin:4px 0}
+ @media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+ @media(max-width:560px){.tb{overflow-x:auto}.tb td,.tb th{padding:6px 4px;font-size:11.5px}}
+"""
 
 TABS = ('<div class="chtabs"><a class="ct" href="{r}index.html">📝 네이버 블로그</a>'
         '<a class="ct" href="{r}youtube/index.html">▶ 유튜브</a>'
@@ -194,7 +164,7 @@ TABS = ('<div class="chtabs"><a class="ct" href="{r}index.html">📝 네이버 �
 
 HEAD_RAW = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>__TITLE__</title><link rel="icon" href="__FAV__" type="image/svg+xml">
+<title>__TITLE__</title><meta name="theme-color" content="#17305C"><link rel="icon" href="__FAV__" type="image/svg+xml">
 <script defer src="/manmin-blog-report/web/assets/manmin-analytics.js"></script>
 <style>""" + STYLE + """</style></head><body><div class="wrap">"""
 
@@ -305,6 +275,137 @@ def build_month(month, period, token=None, offline=False):
     return total_visitors
 
 
+# ── 랜딩 성장 차트 ─────────────────────────────────────────────
+# 도구 화면 이름(저장소명 → 한글). 여기에 없으면 저장소명을 그대로 쓴다.
+TOOL_NAMES = {
+    "1architect-fee-app": "건축사 업무대가", "u-value-app-": "열관류율 검토",
+    "ventilation-equipment": "환기설비", "manmin-law": "월간 법규 검토",
+    "Energy-Performance-Index": "에너지성능지표(EPI)",
+}
+GOAL = [450, "목표 450 (2027-02, 제안값)"]      # 작업지시서 KPI. 확정·변경하면 여기만 고친다. 없애려면 None
+COVERAGE = ("2027-01-01", 74, 7)               # (확인일, 공개 페이지 수, 방문 계측 코드가 있는 수) 다시 세면 고친다
+GROUPS = [("platform", "플랫폼·허브"), ("wap", "개별 도구·법규"), ("report", "리포트")]
+
+
+def collect_trend(months):
+    """월 폴더의 data/*.json 에서 구분별·도구별·페이지별 방문자를 모은다. 구분 합이 총계와 다르면 멈춘다."""
+    series = {k: {} for k in ("total", "platform", "wap", "report")}
+    tools, pages = {}, {}
+    for m in months:
+        d = load_all(os.path.join(HERE, m, "data"))
+        grp = dict.fromkeys(("platform", "wap", "report"), 0)
+        for h in merge_hits(d["hits"].get("hits", [])):
+            label, kind = classify(h["path"])
+            c = h["count"]
+            grp["platform" if kind == "hub" else kind] += c
+            name = TOOL_NAMES.get(label, label)
+            if kind == "wap":
+                tools.setdefault(name, {})
+                tools[name][m] = tools[name].get(m, 0) + c
+            pages.setdefault("{} · {}".format(name, h["path"]), {})[m] = c
+        total = int((d.get("total") or {}).get("total") or sum(grp.values()))
+        if total != sum(grp.values()):
+            raise SystemExit("[오류] {} 구분 합 {} ≠ 총 방문자 {}".format(m, sum(grp.values()), total))
+        series["total"][m] = total
+        for k in grp:
+            series[k][m] = grp[k]
+    return {"metrics": [{"k": "total", "l": "전체 방문자", "f": "int"}] +
+                       [{"k": k, "l": n, "f": "int"} for k, n in GROUPS],
+            "months": months, "series": series, "goals": {"total": GOAL} if GOAL else {},
+            "items": [{"t": t, "v": v} for t, v in pages.items()]}, tools
+
+
+def mon(m):
+    return "{}월".format(int(m[5:]))
+
+
+def points(tr, tools):
+    """이달의 요점: 데이터에서 계산되는 사실만 적는다."""
+    ms, s = tr["months"], tr["series"]
+    a, b, tot = ms[-1], ms[-2], s["total"]
+    run = 0
+    while run < len(ms) - 1 and tot[ms[-1 - run]] > tot[ms[-2 - run]]:
+        run += 1
+    if run >= 2:
+        f = ms[-1 - run]
+        out = ["전체 방문자가 {}개월 연속 늘었습니다: {} {}명 → {} {}명.".format(run, mon(f), fmt(tot[f]), mon(a), fmt(tot[a]))]
+    else:
+        out = ["전체 방문자: {} {}명 → {} {}명.".format(mon(b), fmt(tot[b]), mon(a), fmt(tot[a]))]
+    k, n = max(GROUPS, key=lambda g: abs(s[g[0]][a] - s[g[0]][b]))
+    out.append("전월 대비 변화가 가장 큰 구분: {} {:+,d}명.".format(n, s[k][a] - s[k][b]))
+    df = {t: v.get(a, 0) - v.get(b, 0) for t, v in tools.items()}
+    if df:
+        up, dn = max(df, key=df.get), min(df, key=df.get)
+        for t, word, ok in ((up, "늘어난", df[up] > 0), (dn, "줄어든", df[dn] < 0)):
+            if ok:
+                out.append("가장 많이 {} 도구: {} {}명 → {}명.".format(word, t, tools[t].get(b, 0), tools[t].get(a, 0)))
+    out.append("방문 계측 코드는 공개 페이지 {1}곳 중 {2}곳에 있습니다({0} 첫 화면 확인). "
+               "나머지 페이지의 방문은 이 숫자에 빠져 있습니다.".format(*COVERAGE))
+    return "".join("<li>{}</li>".format(esc(x)) for x in out)
+
+
+def growth_html(months):
+    """months 는 오래된 달부터"""
+    tr, tools = collect_trend(months)
+    html = trendkit.panel_html(tr, "월별 성장 추이",
+                               "구분·기간을 바꿔 보세요. 막대를 가리키거나 누르면 전월 대비 증감이 나옵니다.",
+                               "도구·페이지", "방문자를")
+    if len(months) < 2:
+        return html
+    live = {n: v for n, v in tools.items() if v.get(months[-1], 0) or v.get(months[-2], 0)}   # 두 달 모두 0이면 뺀다
+    top = sorted(live.items(), key=lambda x: (-x[1].get(months[-1], 0), x[0]))[:8]
+    data = trendkit.js_data({"ms": months, "s": tr["series"], "g": GROUPS,
+                             "t": [[n, [v.get(m, 0) for m in months]] for n, v in top]})
+    return html + (WEB_CHARTS.replace("__A__", mon(months[-1])).replace("__B__", mon(months[-2]))
+                   .replace("__POINTS__", points(tr, tools)).replace("__DATA__", data))
+
+
+WEB_CHARTS = r"""
+<section class="g2">
+ <div class="card"><h2>__A__에 무엇이 달라졌나</h2><div class="s">__B__ 대비 방문자 증감</div><div class="ch" id="W1"></div></div>
+ <div class="card"><h2>방문 구성 변화</h2><div class="s">월별 방문자, 구분별 누적</div><div class="lg" id="W2g"></div><div class="ch" id="W2"></div></div>
+ <div class="card"><h2>도구별 방문자</h2><div class="s">__B__과 __A__ 비교 · 방문이 많은 순서로 최대 8개</div>
+  <div class="lg"><span><i style="background:var(--fill2)"></i>__B__</span><span><i style="background:var(--fill)"></i>__A__</span></div><div class="ch" id="W3"></div></div>
+ <div class="card"><h2>도구별 월간 표</h2><div class="s">색이 진할수록 방문자가 많은 달</div><div class="tb" id="W4"></div></div>
+ <div class="card full"><h2>이달의 요점</h2><ul class="pts">__POINTS__</ul></div>
+</section>
+<script>
+(function(){
+ var D=__DATA__,M=MMC,T=M.T,f=M.fmt,sg=M.sg,$=function(i){return document.getElementById(i);},N=D.ms.length-1,INK='var(--ink)';
+ var C=['#257DE0','#F47230','#00B894'],S=D.g.map(function(g){return [g[1],D.ms.map(function(m){return D.s[g[0]][m]||0;})];}),tot=D.ms.map(function(m){return D.s.total[m];});
+ var A=M.lab(D.ms[N]),B=M.lab(D.ms[N-1]);
+ function most(a){return Math.max.apply(null,a);}
+ $('W2g').innerHTML=S.map(function(s,i){return '<span><i style="background:'+C[i]+'"></i>'+M.esc(s[0])+'</span>';}).join('');
+ function w1(){var el=$('W1'),W=el.clientWidth,H=S.length*58+62,l=108,pad=46,d=S.map(function(s){return s[1][N]-s[1][N-1];});
+  var pos=most(d.concat([0])),neg=most(d.map(function(x){return -x;}).concat([0])),lp=neg?pad:6;
+  var sc=(W-l-pad-lp)/((pos+neg)||1),mid=l+lp+neg*sc,yb=S.length*58+8,g='<line x1="'+mid+'" x2="'+mid+'" y1="4" y2="'+yb+'" stroke="#9AA7B8"/>';
+  S.forEach(function(s,i){var y=14+i*58,w=Math.abs(d[i])*sc;
+   g+=T(0,y+13,s[0],'start',12.5,INK,700)+T(0,y+29,A+' '+f(s[1][N]),'start',11);
+   if(w)g+=d[i]>0?M.rt(mid,y,w,26,'#257DE0'):'<g transform="translate('+2*mid+',0) scale(-1,1)">'+M.rt(mid,y,w,26,'#D73435')+'</g>';
+   g+=T(d[i]>=0?mid+w+7:mid-w-7,y+18,d[i]?sg(d[i]):'0',d[i]>=0?'start':'end',14,INK,700)+M.hit(0,y-8,W,52,s[0]+'\n'+B+' '+f(s[1][N-1])+' → '+A+' '+f(s[1][N]));});
+  g+='<line x1="0" x2="'+W+'" y1="'+(yb+12)+'" y2="'+(yb+12)+'" stroke="var(--line)"/>'+T(0,H-8,'합계','start',13,INK,700)+T(W,H-8,f(tot[N-1])+' → '+f(tot[N])+' ('+sg(tot[N]-tot[N-1])+')','end',14,INK,700);
+  M.svg(el,W,H,g,'구분별 전월 대비 증감');}
+ function w2(){var el=$('W2'),W=el.clientWidth,H=250,l=40,t=22,b=26,k0=Math.max(0,N-11),n=N-k0+1,iw=W-l-4,ih=H-t-b,top=most(tot.slice(k0).concat([1])),s=M.step(top/4,'int'),k=Math.ceil(top/s),mx=s*k,st=iw/n,bw=Math.min(52,st*.6),g='';
+  for(var i=0;i<=k;i++){var y=t+ih-i*s/mx*ih;g+='<line x1="'+l+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="'+(i?'#E6EBF2':'#9AA7B8')+'"/>'+T(l-6,y+4,f(i*s),'end',11);}
+  D.ms.forEach(function(m,q){if(q<k0)return;var cx=l+st*(q-k0+.5),yy=t+ih;
+   S.forEach(function(x,j){var h=x[1][q]/mx*ih;if(!h)return;yy-=h;g+='<rect x="'+(cx-bw/2)+'" y="'+(yy+1)+'" width="'+bw+'" height="'+Math.max(h-2,1)+'" rx="2" fill="'+C[j]+'"/>';
+    if(q==N&&h>18&&bw>24)g+=T(cx,yy+h/2+4,f(x[1][q]),'middle',12,j?'#16233A':'#fff',700);});
+   g+=T(cx,yy-6,f(tot[q]),'middle',st<34?10:12,INK,700)+T(cx,H-7,st<36?String(+m.slice(5)):M.lab(m),'middle',12,INK,q==N?700:400);
+   g+=M.hit(cx-st/2,0,st,H,m.replace('-','.')+'  합계 '+f(tot[q])+'\n'+S.map(function(x){return x[0]+' '+f(x[1][q])+' ('+(tot[q]?Math.round(x[1][q]/tot[q]*100):0)+'%)';}).join('\n'));});
+  M.svg(el,W,H,g,'월별 방문 구성 누적 막대');}
+ function w3(){var el=$('W3'),W=el.clientWidth,l=128,H=D.t.length*48,mx=most(D.t.map(function(x){return Math.max(x[1][N],x[1][N-1]);}).concat([1])),sc=(W-l-36)/mx,g='';
+  D.t.forEach(function(x,i){var y=i*48+4,v=x[1],nm=x[0].length>14?x[0].slice(0,13)+'…':x[0];g+=T(0,y+22,nm,'start',12.5,INK,700);
+   [[v[N-1],'var(--fill2)'],[v[N],'var(--fill)']].forEach(function(p,j){if(p[0])g+=M.rt(l,y+j*18,p[0]*sc,16,p[1]);g+=T(l+p[0]*sc+6,y+j*18+13,f(p[0]),'start',12,INK,j?700:400);});
+   g+=M.hit(0,y-4,W,46,x[0]+'\n'+B+' '+f(v[N-1])+' → '+A+' '+f(v[N])+' ('+sg(v[N]-v[N-1])+')');});
+  M.svg(el,W,H,g,'도구별 전월·당월 방문자');}
+ function w4(){var k0=Math.max(0,N-4),mx=most(D.t.map(function(x){return most(x[1].slice(k0));}).concat([1]));
+  $('W4').innerHTML='<table><tr><th>도구</th>'+D.ms.slice(k0).map(function(m){return '<th>'+M.lab(m)+'</th>';}).join('')+'<th>증감</th></tr>'+D.t.map(function(x){var d=x[1][N]-x[1][N-1];
+   return '<tr><td>'+M.esc(x[0])+'</td>'+x[1].slice(k0).map(function(v){return '<td class="h" style="background:rgba(37,125,224,'+(v/mx*.42).toFixed(2)+')">'+f(v)+'</td>';}).join('')+'<td class="'+(d>0?'up':d<0?'dn':'fl')+'">'+(d?sg(d):'0')+'</td></tr>';}).join('')+'</table>';}
+ function draw(){w1();w2();w3();} addEventListener('resize',draw);draw();w4();
+})();
+</script>"""
+
+
 def build_landing():
     months = sorted([d for d in os.listdir(HERE)
                      if re.fullmatch(r"\d{4}-\d{2}", d) and
@@ -329,10 +430,11 @@ def build_landing():
  """ + TABS.format(r="../") + """
  <div class="lead"><b>엔지니어링 플랫폼·WAP·관리허브</b>의 월간 방문 지표를 GoatCounter 기준으로 색인합니다.
   Cloudflare Web Analytics는 조회 기간이 최대 30일이라 성능(Core Web Vitals) 보조 지표로만 사용합니다.</div>
+ {growth}
  <div class="mgrid">{cards}</div>
  <footer>매월 초 갱신 · <a href="https://manminkim-eng.github.io/KIMMANMIN/">엔지니어링 플랫폼</a> ·
   <a href="https://manminkim-eng.github.io/manmin-hub/">종합관리 허브</a></footer>
-</div></body></html>""").format(n=len(months), cards="".join(cards) or
+</div></body></html>""").format(n=len(months), growth=growth_html(months[::-1]) if months else "", cards="".join(cards) or
                                 "<div class='lead'>아직 색인된 월이 없습니다.</div>")
     html = head("MANMIN 웹 리포트", "assets/favicon.svg") + body
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:

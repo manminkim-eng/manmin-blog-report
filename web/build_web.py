@@ -274,7 +274,7 @@ TOOL_NAMES = {
     "ventilation-equipment": "환기설비", "manmin-law": "월간 법규 검토",
     "Energy-Performance-Index": "에너지성능지표(EPI)",
 }
-GOAL = [450, "목표 450 (2027-02, 제안값)"]      # 작업지시서 KPI. 확정·변경하면 여기만 고친다. 없애려면 None
+GOAL = [450, "목표 450 (2027-02)"]      # 작업지시서 KPI. 확정·변경하면 여기만 고친다. 없애려면 None
 COVERAGE = ("2027-01-01", 74, 7)               # (확인일, 공개 페이지 수, 방문 계측 코드가 있는 수) 다시 세면 고친다
 GROUPS = [("platform", "플랫폼·허브"), ("wap", "개별 도구·법규"), ("report", "리포트")]
 

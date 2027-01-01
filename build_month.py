@@ -152,7 +152,7 @@ def build_month(src, month, period):
                   f'<td class="dl"><a href="data/{html.escape(fname)}" download>xlsx ↓</a></td></tr>')
         sec+=(f'<div class="card"><h2><span class="dot" style="background:{color}"></span>{html.escape(cat)}'
               f' <span class="cnt">{len(items)}종</span></h2>'
-              f'<table><thead><tr><th>데이터</th><th>핵심값</th><th>기간</th><th>파일</th></tr></thead>'
+              f'<table><thead><tr><th>데이터</th><th>핵심값</th><th class="nt">기간</th><th>파일</th></tr></thead>'
               f'<tbody>{trs}</tbody></table></div>')
 
     def g(k,d="—"): 
@@ -256,7 +256,7 @@ STYLE=trendkit.base_css("#9A6200","#B87900","#F2C766",6)
 PAGE="""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title><link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
-<style>"""+STYLE+"""</style></head><body>{hero}<div class="wrap">
+<style>"""+STYLE+""" @media(max-width:860px){th.nt{display:none}}</style></head><body>{hero}<div class="wrap">
  <section class="kpis">{kpis}</section>
  {sections}
  <footer>MANMIN 답사·엔지니어링 · 데이터 출처: 네이버 블로그 통계 · ‘xlsx ↓’ = 원본 파일

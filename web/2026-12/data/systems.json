@@ -1,0 +1,30 @@
+{
+ "more": false,
+ "stats": [
+  {
+   "id": "Windows",
+   "name": "Windows",
+   "count": 212
+  },
+  {
+   "id": "Android",
+   "name": "Android",
+   "count": 181
+  },
+  {
+   "id": "Linux",
+   "name": "Linux",
+   "count": 46
+  },
+  {
+   "id": "iOS",
+   "name": "iOS",
+   "count": 10
+  },
+  {
+   "id": "macOS",
+   "name": "macOS",
+   "count": 4
+  }
+ ]
+}

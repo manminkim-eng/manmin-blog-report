@@ -1,0 +1,20 @@
+{
+ "more": false,
+ "stats": [
+  {
+   "id": "Chrome",
+   "name": "Chrome",
+   "count": 440
+  },
+  {
+   "id": "Safari",
+   "name": "Safari",
+   "count": 12
+  },
+  {
+   "id": "",
+   "name": "",
+   "count": 1
+  }
+ ]
+}

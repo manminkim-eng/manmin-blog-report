@@ -8,7 +8,7 @@
   1) 블로그 월 인덱스 재생성 (build_month.py)  - blog-src 없으면 <month>/data 사용
   2) 유튜브 월 인덱스 재생성 (youtube/build_youtube.py) - yt-src 없으면 youtube/<month>/data 사용
   3) 양쪽 랜딩 자동 갱신 + GoatCounter 스니펫 존재 점검
-끝나면 GitHub Desktop에서 Commit -> Push 하면 끝.
+푸시는 매월 3일 예약 작업이 한다(GitHub Desktop은 쓰지 않는다).
 """
 import argparse, subprocess, sys, os, glob
 REPO = os.path.dirname(os.path.abspath(__file__))
@@ -56,16 +56,16 @@ if __name__ == "__main__":
 
     check_snippet()
 
-    # NAS Web Station 자동 배포 → 밖에서 Tailscale ON 후 http://100.123.66.123/manmin-blog/ 로 열람.
-    #   정슬래시(//) UNC 사용(이 환경에서 역슬래시 \\ UNC는 파이썬에서 실패). data/스크립트/캐시는 제외.
+    # NAS Web Station 자동 배포(내부 열람용).
+    #   정슬래시(//) UNC 사용(이 환경에서 역슬래시 \\ UNC는 파이썬에서 실패). data/date/스크립트/캐시와 API 토큰(token.txt)은 제외 — 토큰이 웹 폴더로 나가면 안 된다.
     #   NAS 미접속이어도 갱신이 멈추지 않도록 try/except.
     try:
         import shutil
         WEB_DEST = "//MANMIN-NAS/web/manmin-blog"
         shutil.copytree(REPO, WEB_DEST, dirs_exist_ok=True,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc", "data", ".git"))
+                        ignore=shutil.ignore_patterns("__pycache__", "*.py", "*.pyc", "data", "date", "token.txt", ".git"))
         print("[NAS 배포] 완료:", WEB_DEST)
     except Exception as ex:
         print("[NAS 배포] 건너뜀(무시하고 계속):", repr(ex))
 
-    print("\n[완료] 블로그·유튜브 갱신 완료. GitHub Desktop에서 Commit -> Push origin 하세요.")
+    print("\n[완료] 블로그·유튜브 갱신 완료. 푸시는 예약 작업(리포트푸시.bat)이 합니다.")

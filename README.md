@@ -9,19 +9,23 @@ manmin-blog-report/
 ├── index.html          ← 랜딩(월 목록, 자동 갱신)
 ├── assets/favicon.svg  ← MANMIN 아이콘
 ├── build_month.py      ← 월간 자동 생성 스크립트
+├── trendkit.py         ← 세 리포트 공용 머리 · 배경 · 차트
+├── youtube/ · web/     ← 유튜브 · 엔지니어링 웹 리포트
 ├── 2026-06/
-│   ├── index.html      ← 그 달 데이터 인덱스(24종 색인)
+│   ├── index.html      ← 그 달 데이터 인덱스(통계 지표 색인)
 │   ├── dashboard.html  ← 성과 대시보드(차트)
 │   └── data/*.xlsx     ← 네이버 통계 원본
 └── README.md
 ```
 
-## 매월 작업 순서 (약 3분)
-1. 네이버 블로그 → 통계 → 각 지표 **엑셀 다운로드**
-2. Claude(Cowork)에게 엑셀을 업로드하고 "이번 달 블로그 인덱스 만들어줘"라고 요청
-   - 또는 직접: `python build_month.py --src "엑셀폴더" --month 2026-07 --period "2026.07 월간"`
-3. **GitHub Desktop** 실행 → 변경사항 확인 → Commit → **Push origin**
-4. 1~2분 후 `https://manminkim-eng.github.io/manmin-blog-report/` 에 반영
+## 매월 작업 순서
+1. 매월 1일 09:30 이후 네이버 블로그 통계 엑셀 23종을 내려받는다.
+2. `python build_month.py --src "엑셀폴더" --month YYYY-MM --period "YYYY.MM 월간"` 으로 월 인덱스와 랜딩을 만든다.
+3. 대시보드(`dashboard.html`)의 DATA를 그 달 수치로 바꾼다.
+4. 매월 3일 10:30 예약 작업이 푸시한다. GitHub Desktop · 웹 편집기는 함께 쓰지 않는다.
+5. 1~10분 뒤 `https://manminkim-eng.github.io/manmin-blog-report/` 에서 확인한다.
+
+배경 · 머리 · 차트는 `trendkit.py` 한 곳에서 고친다(블로그 · 유튜브 · 웹 공용).
 
 ## GitHub 최초 설정 (한 번만)
 1. GitHub Desktop 설치·로그인 (github.com 계정)

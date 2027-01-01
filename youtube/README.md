@@ -1,12 +1,12 @@
-# MANMIN 유튜브 성과 리포트 (manmin-youtube-report)
+# MANMIN 유튜브 성과 리포트 (manmin-blog-report/youtube)
 
 YouTube 채널 **@김만민**(건축사 김만민)의 월간 통계를 색인·시각화하는 GitHub Pages 사이트입니다.
 네이버 블로그 리포트(`manmin-blog-report`)와 동일한 운영 방식입니다. 매월 초 YouTube 스튜디오에서
-CSV를 내려받아 카테고리 폴더에 넣고 스크립트를 돌린 뒤 GitHub Desktop으로 푸시하면, 월별 인덱스가 자동 생성됩니다.
+CSV를 내려받아 카테고리 폴더에 넣고 스크립트를 돌리면, 월별 인덱스가 자동 생성됩니다.
 
 ## 폴더 구조
 ```
-manmin-youtube-report/
+manmin-blog-report/youtube/
 ├── index.html            ← 랜딩(월 목록, 자동 갱신)
 ├── assets/favicon.svg    ← MANMIN 아이콘
 ├── build_youtube.py      ← 월간 자동 생성 스크립트
@@ -52,16 +52,10 @@ python build_youtube.py --src "CSV상위폴더" --month 2026-07 --period "2026.0
 `CSV상위폴더` 안에 위 7개 카테고리 폴더가 있어야 합니다.
 
 ### 3. 푸시
-**GitHub Desktop** 실행 → 변경사항 확인 → Commit → **Push origin**
-→ 1~2분 후 `https://manminkim-eng.github.io/manmin-youtube-report/` 에 반영
-
-## GitHub 최초 설정 (한 번만)
-1. GitHub Desktop → File → Add local repository → 이 폴더 선택 → create a repository → 이름 `manmin-youtube-report`
-2. Publish repository (**Public** 체크 — Pages는 공개 저장소 필요)
-3. github.com → 저장소 → Settings → Pages → Source: `main` / `/(root)` → Save
-4. 몇 분 후 `https://manminkim-eng.github.io/manmin-youtube-report/` 공개
+매월 3일 10:30 예약 작업이 `manmin-blog-report` 저장소 전체를 푸시한다. GitHub Desktop은 함께 쓰지 않는다.
+→ `https://manminkim-eng.github.io/manmin-blog-report/youtube/` 에 반영
 
 ## 참고
 - 데이터 출처: YouTube 스튜디오 분석(월간). 원본 CSV는 각 달 `data/<카테고리>/` 에 보관됩니다.
 - 블로그 리포트와 사이트 구조·톤이 동일하며, 액센트 색만 유튜브 레드(#E23B2E)로 구분했습니다.
-- 매월 1일 08:10 갱신 알림 스케줄이 등록되어 있습니다.
+- 1일에 만든 것은 「잠정」으로 표시하고, 매월 3일 확정치로 바꿉니다.

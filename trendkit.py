@@ -29,11 +29,66 @@ def dur_to_sec(x):
     return sec if hit else to_num(s)
 
 def base_css(acc, fill, fill2, kpi_cols):
-    """세 리포트 공통 밝은 배경 스타일. acc=글자·단추 강조색, fill=최근 월 막대, fill2=이전 월 막대"""
-    s = BASE_CSS
+    """세 리포트 공통 밝은 배경 스타일(머리 포함). acc=글자·단추 강조색, fill=최근 월 막대, fill2=이전 월 막대"""
+    s = BASE_CSS + HERO_CSS
     for k, v in (("__ACC__", acc), ("__FILL__", fill), ("__FILL2__", fill2), ("__KC__", str(kpi_cols))):
         s = s.replace(k, v)
     return s
+
+# ---------- 머리(만민웹 도구와 같은 구조, 2027-01-01) ----------
+# 눈썹글 · 큰 제목 · 부제와 각인 | 오른쪽 기준 정보 | 아래 탭. 색: g1→g2→g3 그라데이션, lt=밝은 글자, tab=지금 탭
+HERO_PAL = {
+    "blog": ("#17120a", "#4f3b19", "#80602a", "#f1cd7c", "#8f6c30"),
+    "yt":   ("#1f0a0c", "#5c1518", "#98252a", "#fbc4c4", "#b3302f"),
+    "web":  ("#0f1a2e", "#1b3150", "#2d5186", "#c2d9f7", "#4375b7"),
+}
+HERO_CSS = """
+ header.mh{display:block;margin:0;padding:0;border:0;border-radius:0;color:#fff;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 50%,var(--g3) 100%);box-shadow:0 2px 20px rgba(15,26,46,.28)}
+ .mh-in,.mh-tabs{max-width:1180px;margin:0 auto;padding:20px 16px 16px;display:flex;justify-content:space-between;gap:20px}
+ .mh-eye{font-size:11px;font-weight:600;opacity:.78;letter-spacing:.15em;line-height:16px;text-transform:uppercase;margin-bottom:6px}
+ .mh h1{font-size:26px;font-weight:900;letter-spacing:.02em;line-height:1.2;color:#fff;margin:0}
+ .mh-sub{font-size:12px;line-height:18px;margin-top:8px}
+ .mh-sub b{font-family:Orbitron,Pretendard,'Malgun Gothic',sans-serif;font-weight:900;letter-spacing:.06em;color:var(--lt);margin-left:6px;white-space:nowrap}
+ .mh-r{text-align:right;font-size:11px;line-height:16px;color:rgba(255,255,255,.88);flex-shrink:0}
+ .mh .period{font-size:13px;font-weight:700;line-height:19px;color:#fff;border:0;border-radius:0;padding:0;background:none}
+ .mh-r em{display:block;font-style:normal;color:var(--lt);margin-top:4px}
+ .mh-tabs{padding:4px 16px 0;justify-content:flex-start;gap:0;overflow-x:auto;scrollbar-width:none}
+ .mh-tabs::-webkit-scrollbar{display:none}
+ .mh-tabs a,.mh-tabs button{font-family:inherit;font-size:13px;font-weight:700;line-height:19px;color:rgba(255,255,255,.85);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 16px;white-space:nowrap;text-decoration:none;cursor:pointer}
+ .mh-tabs a:hover,.mh-tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
+ .mh-tabs a.on{color:#fff;background:var(--tab);border-bottom-color:var(--lt);cursor:default}
+ .mh-tabs i{font-style:normal} .mh-tabs .end{margin-left:auto} .mh-tabs [hidden]{display:none}
+ .mh-tabs :focus-visible{outline:2px solid #fff;outline-offset:-3px}
+ @media(max-width:768px){.mh-in{display:block;padding:16px 16px 10px}.mh h1{font-size:19px;letter-spacing:0;word-break:keep-all}.mh-sub .by,.mh-r span{display:none}.mh-sub b{display:block;margin:2px 0 0}
+  .mh-r{text-align:left;margin-top:8px}.mh .period{display:inline;font-size:12px}.mh-r em{display:inline;margin-left:8px}
+  .mh-tabs{padding:2px 8px 0}.mh-tabs a,.mh-tabs button{padding:11px 8px;font-size:12px}.mh-tabs i{display:none}}
+ @media print{header.mh{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mh-tabs{display:none}}
+"""
+
+def hero(pal, eye, h1, sub, period, info=(), note="", tabs=(), end="", pid=""):
+    """공통 머리 HTML. period=오른쪽 첫 줄(class=period 는 유튜브 잠정 판정이 읽으므로 유지),
+    info=그 아래 줄들, note=[ ] 강조 줄, tabs=(아이콘, 이름, 주소 또는 None=지금 화면), end=탭 오른쪽 끝 HTML"""
+    st = ";".join(k + ":" + v for k, v in zip(("--g1", "--g2", "--g3", "--lt", "--tab"), HERO_PAL[pal]))
+    t = ""
+    for ic, name, href in tabs:
+        if href is None: t += '<a class="on" aria-current="page"><i>' + ic + ' </i>' + name + '</a>'
+        else: t += '<a href="' + href + '"' + (' target="_blank" rel="noopener"' if href.startswith("http") else '') + '><i>' + ic + ' </i>' + name + '</a>'
+    return ('<header class="mh" style="' + st + '"><div class="mh-in"><div><div class="mh-eye">' + eye + '</div>\n'
+            ' <h1>' + h1 + '</h1>\n <div class="mh-sub">' + sub + '<span class="by"> · 건축사 김만민(#20072)</span> <b>MANMIN · REPORT</b></div></div>\n'
+            ' <div class="mh-r"><div class="period"' + (' id="' + pid + '"' if pid else '') + '>' + period + '</div>'
+            '<span>' + '<br>'.join(info) + '</span>' + ('<em>[' + note + ']</em>' if note else '') + '</div></div>\n'
+            ' <nav class="mh-tabs" aria-label="리포트 이동">' + t + end + '</nav></header>\n')
+
+def month_span(months):
+    """['2026-06', ...] → ('2026년 12월 기준', '2026.06 ~ 2026.12 · 7개월 색인')"""
+    if not months: return "", ""
+    a, b = min(months), max(months)
+    return b[:4] + "년 " + str(int(b[5:])) + "월 기준", a.replace("-", ".") + " ~ " + b.replace("-", ".") + " · " + str(len(months)) + "개월 색인"
+
+def channel_tabs(now, root):
+    """세 리포트 첫 화면 탭. now=blog/yt/web, root=저장소 첫 화면까지의 상대 경로"""
+    return [(ic, n, None if k == now else root + u) for k, ic, n, u in (
+        ("blog", "📝", "네이버 블로그", "index.html"), ("yt", "▶", "유튜브", "youtube/index.html"), ("web", "🛠", "엔지니어링 웹", "web/index.html"))]
 
 BASE_CSS = """
  :root{--bg:#EEF2F7;--panel:#FFFFFF;--panel2:#F4F7FB;--line:#D9E0EA;--line2:#EDF1F6;--ink:#16233A;--muted:#56647A;--navy:#17305C;
@@ -41,20 +96,13 @@ BASE_CSS = """
  *{box-sizing:border-box;margin:0;padding:0}
  body{background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 48px}
- header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--navy);color:#fff;border-radius:12px;padding:16px 20px}
- .brand{display:flex;align-items:center;gap:12px;min-width:0} .brand img{width:38px;height:38px;flex:none}
  h1{font-size:21px;font-weight:800;letter-spacing:-.5px}
- .sub{color:#C9D6EA;font-size:12.5px;margin-top:2px}
- .period{color:#fff;font-size:13px;font-weight:700}
  .kpis{display:grid;grid-template-columns:repeat(__KC__,1fr);gap:12px;margin:14px 0}
  .kpi,.card,.trend{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(23,48,92,.05);min-width:0}
  .kpi{padding:13px 16px}
  .kpi .k{color:var(--muted);font-size:12px} .kpi .v{font-size:25px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
  .kpi .d{color:var(--muted);font-size:12px}
  .up{color:var(--up);font-weight:700} .dn{color:var(--dn);font-weight:700} .fl{color:var(--muted)}
- .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
- .toolbar a{font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-decoration:none}
- .toolbar a:hover{border-color:var(--acc)}
  .card{padding:14px 16px;margin-bottom:12px}
  .card h2{font-size:15px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px;margin-bottom:8px}
  .card h2 .dot{width:9px;height:9px;border-radius:2px;flex:none;background:var(--fill)} .card h2 .cnt{color:var(--muted);font-size:11.5px;font-weight:500}
@@ -67,10 +115,6 @@ BASE_CSS = """
  td.dl a:hover{border-color:var(--acc)}
  footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
  footer a{color:var(--acc);text-decoration:none}
- .chtabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
- .ct{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 15px;text-decoration:none}
- .ct.active{color:#fff;background:var(--acc);border-color:var(--acc)}
- .ct:hover{border-color:var(--acc)}
  .lead{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--fill);border-radius:12px;padding:12px 16px;font-size:13.5px}
  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
  .mcard{display:block;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--fill);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink)}

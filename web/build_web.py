@@ -158,20 +158,16 @@ STYLE = trendkit.base_css("#1D66BC", "#257DE0", "#84B9F3", 5) + """
  @media(max-width:560px){.tb{overflow-x:auto}.tb td,.tb th{padding:6px 4px;font-size:11.5px}}
 """
 
-TABS = ('<div class="chtabs"><a class="ct" href="{r}index.html">📝 네이버 블로그</a>'
-        '<a class="ct" href="{r}youtube/index.html">▶ 유튜브</a>'
-        '<a class="ct active">🛠 엔지니어링 웹</a></div>')
-
 HEAD_RAW = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>__TITLE__</title><meta name="theme-color" content="#17305C"><link rel="icon" href="__FAV__" type="image/svg+xml">
+<title>__TITLE__</title><meta name="theme-color" content="#1b3150"><link rel="icon" href="__FAV__" type="image/svg+xml">
 <script defer src="/manmin-blog-report/web/assets/manmin-analytics.js"></script>
-<style>""" + STYLE + """</style></head><body><div class="wrap">"""
+<style>""" + STYLE + """</style></head><body>__HERO__<div class="wrap">"""
 
 
-def head(title, fav):
+def head(title, fav, hero):
     """CSS 중괄호가 있어 .format() 대신 치환을 사용한다."""
-    return HEAD_RAW.replace("__TITLE__", esc(title)).replace("__FAV__", fav)
+    return HEAD_RAW.replace("__TITLE__", esc(title)).replace("__FAV__", fav).replace("__HERO__", hero)
 
 
 def table(rows, headers, total=None):
@@ -254,20 +250,16 @@ def build_month(month, period, token=None, offline=False):
         "<div class='card'><h2><span class='dot'></span>{}</h2>{}</div>".format(esc(t), b)
         for t, b in cards)
 
-    body = """ <header><div class="brand"><img src="../assets/favicon.svg" alt="MANMIN"><div>
-   <h1>MANMIN 엔지니어링 웹 방문 분석</h1>
-   <div class="sub">manminkim-eng.github.io · GoatCounter 계측 · 건축사 김만민(#20072)</div></div></div>
-   <div class="period">{period}</div></header>
- <section class="kpis">{kpis}</section>
- <div class="toolbar"><a href="../index.html">🏠 웹 리포트</a><a href="../../index.html">📝 블로그</a>
-   <a href="../../youtube/index.html">▶ 유튜브</a>
-   <a href="https://manminkim-eng.github.io/KIMMANMIN/" target="_blank">🛠 엔지니어링 플랫폼</a>
-   <a href="https://manminkim-eng.github.io/manmin-hub/" target="_blank">📋 종합관리 허브</a></div>
+    body = """ <section class="kpis">{kpis}</section>
  {sections}
  <footer>데이터 출처: GoatCounter API (manmin.goatcounter.com) · 원본 JSON은 data/ 폴더에 보관
   <div style="margin-top:6px"><a href="https://manminkim-eng.github.io/KIMMANMIN/">엔지니어링 플랫폼</a></div></footer>
-</div></body></html>""".format(period=esc(period), kpis=kpi_html, sections=sections)
-    html = head("MANMIN 웹 분석 " + month, "../assets/favicon.svg") + body
+</div></body></html>""".format(kpis=kpi_html, sections=sections)
+    hero = trendkit.hero("web", "Web Visitor Analysis · GitHub Pages", "MANMIN 엔지니어링 웹 방문 분석", "채널 · 도구 · 경로별 방문자",
+                         esc(period), ["자료 GoatCounter 방문 통계"], tabs=[
+        ("📊", "방문 분석", None), ("🏠", "웹 리포트", "../index.html"), ("📝", "블로그", "../../index.html"), ("▶", "유튜브", "../../youtube/index.html"),
+        ("🛠", "엔지니어링 플랫폼", "https://manminkim-eng.github.io/KIMMANMIN/"), ("📋", "종합관리 허브", "https://manminkim-eng.github.io/manmin-hub/")])
+    html = head("MANMIN 웹 분석 " + month, "../assets/favicon.svg", hero) + body
 
     with open(os.path.join(mdir, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -423,20 +415,18 @@ def build_landing():
         cards.append("<a class='mcard' href='{m}/index.html'><div class='mv'>{v}</div>"
                      "<div class='mk'>{m} 방문자</div><div class='go'>상세 보기 →</div></a>"
                      .format(m=m, v=v))
-    body = (""" <header><div class="brand"><img src="assets/favicon.svg" alt="MANMIN"><div>
-   <h1>MANMIN 엔지니어링 웹 성과 리포트</h1>
-   <div class="sub">manminkim-eng.github.io 전 저장소 월간 방문 아카이브 · 건축사 김만민(#20072)</div></div></div>
-   <div class="period">총 {n}개월 색인</div></header>
- """ + TABS.format(r="../") + """
- <div class="lead"><b>엔지니어링 플랫폼·WAP·관리허브</b>의 월간 방문 지표를 GoatCounter 기준으로 색인합니다.
+    body = (""" <div class="lead"><b>엔지니어링 플랫폼·WAP·관리허브</b>의 월간 방문 지표를 GoatCounter 기준으로 색인합니다.
   Cloudflare Web Analytics는 조회 기간이 최대 30일이라 성능(Core Web Vitals) 보조 지표로만 사용합니다.</div>
  {growth}
  <div class="mgrid">{cards}</div>
  <footer>매월 초 갱신 · <a href="https://manminkim-eng.github.io/KIMMANMIN/">엔지니어링 플랫폼</a> ·
   <a href="https://manminkim-eng.github.io/manmin-hub/">종합관리 허브</a></footer>
-</div></body></html>""").format(n=len(months), growth=growth_html(months[::-1]) if months else "", cards="".join(cards) or
+</div></body></html>""").format(growth=growth_html(months[::-1]) if months else "", cards="".join(cards) or
                                 "<div class='lead'>아직 색인된 월이 없습니다.</div>")
-    html = head("MANMIN 웹 리포트", "assets/favicon.svg") + body
+    now, span = trendkit.month_span(months)
+    hero = trendkit.hero("web", "Engineering Web Performance", "MANMIN 엔지니어링 웹 성과 리포트", "플랫폼 · 개별 도구 · 리포트의 월간 방문자",
+                         now, ["자료 GoatCounter 방문 통계", span], "매월 초 갱신", trendkit.channel_tabs("web", "../"))
+    html = head("MANMIN 웹 리포트", "assets/favicon.svg", hero) + body
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print("랜딩 갱신: index.html ({}개월)".format(len(months)))

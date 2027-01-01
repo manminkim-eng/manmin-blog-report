@@ -20,7 +20,7 @@ import trendkit
 def head_tags(rel):
     return ('<link rel="manifest" href="'+rel+'manifest.webmanifest">'
             '<link rel="apple-touch-icon" href="'+rel+'assets/icon-180.png">'
-            '<meta name="theme-color" content="#17305C">'
+            '<meta name="theme-color" content="#4f3b19">'
             '<meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
@@ -166,10 +166,14 @@ def build_month(src, month, period):
      <div class="kpi"><div class="k">국내</div><div class="v">{g('국내')}</div></div>"""
 
     dash = 'dashboard.html' if os.path.exists(os.path.join(mdir,"dashboard.html")) else None
-    dashbtn = f'<a href="dashboard.html">📊 성과 대시보드</a>' if dash else ''
+    tabs=[("📑","데이터 인덱스",None)]+([("📊","성과 대시보드","dashboard.html")] if dash else [])+[
+          ("🏠","전체 리포트","../index.html"),("✍","네이버 블로그","https://blog.naver.com/manmin72"),
+          ("🛠","엔지니어링 플랫폼","https://manminkim-eng.github.io/KIMMANMIN/"),("▶","YouTube","https://www.youtube.com/@김만민-x8p")]
     total=sum(len(v) for v in cats.values())
-    doc=render(PAGE, title="MANMIN 블로그 분석 · "+period, period=period, total=str(total),
-                    kpis=kpihtml, sections=sec, dashbtn=dashbtn, fav="../assets/favicon.svg", pwa=head_tags("../"))
+    hero=trendkit.hero("blog","Naver Blog Data Index · manmin72","MANMIN 블로그 분석 자료 인덱스",f"지표 {total}종 통합 색인",
+                       period,["자료 네이버 블로그 통계"],tabs=tabs)
+    doc=render(PAGE, title="MANMIN 블로그 분석 · "+period, hero=hero,
+                    kpis=kpihtml, sections=sec, fav="../assets/favicon.svg", pwa=head_tags("../"))
     open(os.path.join(mdir,"index.html"),"w",encoding="utf-8").write(doc)
     print(f"[OK] {month}/index.html  ({total}종)")
     return total
@@ -237,8 +241,12 @@ def build_landing():
     trend=trendkit.panel_html(tr, "월별 성장 추이",
             "지표 탭·기간을 바꿔 보세요. 막대를 가리키거나 누르면 전월 대비 증감이 나옵니다.",
             "게시글 제목") if tr else ""
-    doc=render(LANDING, cards=cards or '<p style="color:var(--muted)">아직 등록된 월간 리포트가 없습니다.</p>',
-                       n=str(len(months)), fav="assets/favicon.svg", pwa=head_tags(""), trend=trend)
+    now,span=trendkit.month_span(months)
+    hero=trendkit.hero("blog","Naver Blog Performance · manmin72","MANMIN 블로그 성과 리포트","월간 방문 · 유입 · 콘텐츠 · 이웃 지표",
+                       now,["자료 네이버 블로그 통계",span],"매월 초 갱신",trendkit.channel_tabs("blog",""),
+                       '<button type="button" id="ib-btn" class="end" hidden><i>📲 </i>앱 설치</button>')
+    doc=render(LANDING, hero=hero, cards=cards or '<p style="color:var(--muted)">아직 등록된 월간 리포트가 없습니다.</p>',
+                       fav="assets/favicon.svg", pwa=head_tags(""), trend=trend)
     open(os.path.join(REPO,"index.html"),"w",encoding="utf-8").write(doc)
     print(f"[OK] landing index.html  ({len(months)}개월)")
 
@@ -248,16 +256,8 @@ STYLE=trendkit.base_css("#9A6200","#B87900","#F2C766",6)
 PAGE="""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title><link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
-<style>"""+STYLE+"""</style></head><body><div class="wrap">
- <header><div class="brand"><img src="{fav}" alt="MANMIN"><div>
-   <h1>MANMIN 블로그 분석 자료 인덱스</h1>
-   <div class="sub">네이버 블로그 manmin72 · 지표 {total}종 통합 색인 · 건축사 김만민(#20072)</div></div></div>
-   <div class="period">{period}</div></header>
+<style>"""+STYLE+"""</style></head><body>{hero}<div class="wrap">
  <section class="kpis">{kpis}</section>
- <div class="toolbar"><a href="../index.html">🏠 전체 리포트</a>{dashbtn}
-   <a href="https://blog.naver.com/manmin72" target="_blank">✍ 네이버 블로그</a>
-   <a href="https://manminkim-eng.github.io/KIMMANMIN/" target="_blank">🛠 엔지니어링 플랫폼</a>
-   <a href="https://www.youtube.com/@김만민-x8p" target="_blank">▶ YouTube</a></div>
  {sections}
  <footer>MANMIN 답사·엔지니어링 · 데이터 출처: 네이버 블로그 통계 · ‘xlsx ↓’ = 원본 파일
   <div style="margin-top:6px"><a href="https://blog.naver.com/manmin72">blog.naver.com/manmin72</a></div></footer>
@@ -286,12 +286,7 @@ LANDING="""<!DOCTYPE html>
 <meta name="twitter:image" content="https://manminkim-eng.github.io/manmin-blog-report/og-card.jpg">
 <link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
 <style>"""+STYLE+"""
-</style></head><body><div class="wrap">
- <header><div class="brand"><img src="{fav}" alt="MANMIN"><div>
-   <h1>MANMIN 블로그 성과 리포트</h1>
-   <div class="sub">네이버 블로그 manmin72 월간 분석 아카이브 · 건축사 김만민(#20072)</div></div></div>
-   <div class="hr"><div class="period">총 {n}개월 색인</div><button type="button" id="ib-btn" class="ib-btn" hidden>📲 홈 화면에 설치</button></div></header>
- <div class="chtabs"><a class="ct active">📝 네이버 블로그</a><a class="ct" href="youtube/index.html">▶ 유튜브</a><a class="ct" href="web/index.html">🛠 엔지니어링 웹</a></div>
+</style></head><body>{hero}<div class="wrap">
  <div class="lead"><b>MANMIN 답사·엔지니어링</b> 블로그의 월간 방문·유입·콘텐츠·이웃 지표를 매월 색인합니다. 아래 월을 선택하면 해당 월 상세 인덱스로 이동합니다.</div>
  {trend}
  <div class="mgrid">{cards}</div>
@@ -304,8 +299,7 @@ LANDING="""<!DOCTYPE html>
  <button type="button" class="ib-close" id="ib-close">닫기</button></div></div>
 <style>
  .hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
- .ib-btn{font:inherit;font-size:12.5px;font-weight:700;color:var(--navy);background:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
- .ib-btn[hidden],.ib-modal[hidden]{display:none}
+ .ib-modal[hidden]{display:none}
  .ib-modal{position:fixed;inset:0;background:rgba(23,48,92,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
  .ib-box{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--fill);border-radius:14px;max-width:420px;width:100%;padding:18px;font-size:13.5px}
  .ib-box h3{font-size:15px;margin-bottom:10px}

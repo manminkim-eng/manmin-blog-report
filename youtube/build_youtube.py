@@ -83,7 +83,7 @@ def fmt(x):
 def head_tags(rel):
     return ('<link rel="manifest" href="' + rel + 'manifest.webmanifest">'
             '<link rel="apple-touch-icon" href="' + rel + 'assets/icon-180.png">'
-            '<meta name="theme-color" content="#17305C">'
+            '<meta name="theme-color" content="#5c1518">'
             '<meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
@@ -225,7 +225,12 @@ def build_month(src, month, period):
      <div class="kpi"><div class="k">구독자 증감</div><div class="v">{g('구독자증감')}</div></div>"""
 
     total = sum(len(v) for v in cats.values())
-    doc = render(PAGE, title="MANMIN 유튜브 분석 · " + period, period=period, total=str(total),
+    hero = trendkit.hero("yt", "YouTube Data Index · @김만민", "MANMIN 유튜브 분석 자료 인덱스", f"카테고리 {total}종 통합 색인",
+                         period, ["자료 YouTube 스튜디오"], tabs=[
+        ("📑", "데이터 인덱스", None), ("🏠", "전체 리포트", "../index.html"),
+        ("▶", "YouTube 채널", "https://www.youtube.com/@김만민-x8p"), ("🎛", "YouTube 스튜디오", "https://studio.youtube.com"),
+        ("✍", "네이버 블로그", "https://blog.naver.com/manmin72"), ("🛠", "엔지니어링 플랫폼", "https://manminkim-eng.github.io/KIMMANMIN/")])
+    doc = render(PAGE, title="MANMIN 유튜브 분석 · " + period, hero=hero,
                  kpis=kpihtml, sections=sec or '<p style="color:var(--muted)">등록된 데이터가 없습니다. data/ 하위에 카테고리 폴더(개요/콘텐츠/…)를 넣어주세요.</p>',
                  fav="../assets/favicon.svg", pwa=head_tags("../"))
     open(os.path.join(mdir, "index.html"), "w", encoding="utf-8").write(doc)
@@ -301,8 +306,13 @@ def build_landing():
     trend = trendkit.panel_html(tr, "월별 성장 추이",
              "지표 탭·기간을 바꿔 보세요. 막대를 가리키거나 누르면 전월 대비 증감이 나옵니다.",
              "영상 제목") if tr else ""
-    doc = render(LANDING, cards=cards or '<p style="color:var(--muted)">아직 등록된 월간 리포트가 없습니다.</p>',
-                 n=str(len(months)), fav="assets/favicon.svg", pwa=head_tags(""), trend=trend)
+    now, span = trendkit.month_span(months)
+    prov = provisional(months[0]) if months else None
+    hero = trendkit.hero("yt", "YouTube Performance · @김만민", "MANMIN 유튜브 성과 리포트", "월간 조회수 · 시청시간 · 구독자 · 노출 지표",
+                         now, ["자료 YouTube 스튜디오", span], f"{int(months[0][5:])}월 {prov}" if prov else "매월 초 갱신",
+                         trendkit.channel_tabs("yt", "../"))
+    doc = render(LANDING, hero=hero, cards=cards or '<p style="color:var(--muted)">아직 등록된 월간 리포트가 없습니다.</p>',
+                 fav="assets/favicon.svg", pwa=head_tags(""), trend=trend)
     open(os.path.join(REPO, "index.html"), "w", encoding="utf-8").write(doc)
     print(f"[OK] landing index.html  ({len(months)}개월)")
 
@@ -312,17 +322,8 @@ STYLE = trendkit.base_css("#C02A2B", "#D73435", "#F2A3A3", 3)
 PAGE = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title><link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
-<style>""" + STYLE + """</style></head><body><div class="wrap">
- <header><div class="brand"><img src="{fav}" alt="MANMIN"><div>
-   <h1>MANMIN 유튜브 분석 자료 인덱스</h1>
-   <div class="sub">YouTube 채널 @김만민 · 카테고리 {total}종 통합 색인 · 건축사 김만민(#20072)</div></div></div>
-   <div class="period">{period}</div></header>
+<style>""" + STYLE + """</style></head><body>{hero}<div class="wrap">
  <section class="kpis">{kpis}</section>
- <div class="toolbar"><a href="../index.html">🏠 전체 리포트</a>
-   <a href="https://www.youtube.com/@김만민-x8p" target="_blank">▶ YouTube 채널</a>
-   <a href="https://studio.youtube.com" target="_blank">🎛 YouTube 스튜디오</a>
-   <a href="https://blog.naver.com/manmin72" target="_blank">✍ 네이버 블로그</a>
-   <a href="https://manminkim-eng.github.io/KIMMANMIN/" target="_blank">🛠 엔지니어링 플랫폼</a></div>
  {sections}
  <footer>MANMIN 답사·엔지니어링 · 데이터 출처: YouTube 스튜디오 분석 · ‘CSV ↓’ = 원본 파일
   <div style="margin-top:6px"><a href="https://www.youtube.com/@김만민-x8p">youtube.com/@김만민</a></div></footer>
@@ -332,12 +333,7 @@ LANDING = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANMIN 유튜브 리포트</title><link rel="icon" href="{fav}" type="image/svg+xml">{pwa}
 <style>""" + STYLE + """
-</style></head><body><div class="wrap">
- <header><div class="brand"><img src="{fav}" alt="MANMIN"><div>
-   <h1>MANMIN 유튜브 성과 리포트</h1>
-   <div class="sub">YouTube 채널 @김만민 월간 분석 아카이브 · 건축사 김만민(#20072)</div></div></div>
-   <div class="period">총 {n}개월 색인</div></header>
- <div class="chtabs"><a class="ct" href="../index.html">📝 네이버 블로그</a><a class="ct active">▶ 유튜브</a><a class="ct" href="../web/index.html">🛠 엔지니어링 웹</a></div>
+</style></head><body>{hero}<div class="wrap">
  <div class="lead"><b>MANMIN 답사·엔지니어링</b> 유튜브 채널의 월간 조회수·시청시간·구독자·트래픽·시청자 지표를 매월 색인합니다. 아래 월을 선택하면 해당 월 상세 인덱스로 이동합니다.</div>
  {trend}
  <div class="mgrid">{cards}</div>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MANMIN 블로그 성과 대시보드</title>
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#17305C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="민블로그">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#4f3b19"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="민블로그">
 <style>
   :root{
     --bg:#EEF2F7; --panel:#FFFFFF; --panel2:#F4F7FB; --line:#D9E0EA;
@@ -69,22 +69,37 @@
   /* 밝은 배경(2027-01-01) */
   :root{--gold:#9A6200}
   body{background-image:none}
-  header{align-items:center;background:#17305C;color:#fff;border-bottom:0;border-radius:12px;padding:16px 20px}
-  header .sub{color:#C9D6EA} header .period{color:#fff;border-color:rgba(255,255,255,.45)}
   #ageChart text[text-anchor="middle"]{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
   .wrap{padding-top:16px} .card h2{color:#17305C} .kpi,.card{box-shadow:0 1px 2px rgba(23,48,92,.05)}
+ header.mh{display:block;margin:0;padding:0;border:0;border-radius:0;color:#fff;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 50%,var(--g3) 100%);box-shadow:0 2px 20px rgba(15,26,46,.28)}
+ .mh-in,.mh-tabs{max-width:1180px;margin:0 auto;padding:20px 16px 16px;display:flex;justify-content:space-between;gap:20px}
+ .mh-eye{font-size:11px;font-weight:600;opacity:.78;letter-spacing:.15em;line-height:16px;text-transform:uppercase;margin-bottom:6px}
+ .mh h1{font-size:26px;font-weight:900;letter-spacing:.02em;line-height:1.2;color:#fff;margin:0}
+ .mh-sub{font-size:12px;line-height:18px;margin-top:8px}
+ .mh-sub b{font-family:Orbitron,Pretendard,'Malgun Gothic',sans-serif;font-weight:900;letter-spacing:.06em;color:var(--lt);margin-left:6px;white-space:nowrap}
+ .mh-r{text-align:right;font-size:11px;line-height:16px;color:rgba(255,255,255,.88);flex-shrink:0}
+ .mh .period{font-size:13px;font-weight:700;line-height:19px;color:#fff;border:0;border-radius:0;padding:0;background:none}
+ .mh-r em{display:block;font-style:normal;color:var(--lt);margin-top:4px}
+ .mh-tabs{padding:4px 16px 0;justify-content:flex-start;gap:0;overflow-x:auto;scrollbar-width:none}
+ .mh-tabs::-webkit-scrollbar{display:none}
+ .mh-tabs a,.mh-tabs button{font-family:inherit;font-size:13px;font-weight:700;line-height:19px;color:rgba(255,255,255,.85);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 16px;white-space:nowrap;text-decoration:none;cursor:pointer}
+ .mh-tabs a:hover,.mh-tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
+ .mh-tabs a.on{color:#fff;background:var(--tab);border-bottom-color:var(--lt);cursor:default}
+ .mh-tabs i{font-style:normal} .mh-tabs .end{margin-left:auto} .mh-tabs [hidden]{display:none}
+ .mh-tabs :focus-visible{outline:2px solid #fff;outline-offset:-3px}
+ @media(max-width:768px){.mh-in{display:block;padding:16px 16px 10px}.mh h1{font-size:19px;letter-spacing:0;word-break:keep-all}.mh-sub .by,.mh-r span{display:none}.mh-sub b{display:block;margin:2px 0 0}
+  .mh-r{text-align:left;margin-top:8px}.mh .period{display:inline;font-size:12px}.mh-r em{display:inline;margin-left:8px}
+  .mh-tabs{padding:2px 8px 0}.mh-tabs a,.mh-tabs button{padding:11px 8px;font-size:12px}.mh-tabs i{display:none}}
+ @media print{header.mh{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mh-tabs{display:none}}
 </style>
 <script data-goatcounter="https://manmin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></head>
 <body>
+<header class="mh" style="--g1:#17120a;--g2:#4f3b19;--g3:#80602a;--lt:#f1cd7c;--tab:#8f6c30"><div class="mh-in"><div><div class="mh-eye">Monthly Dashboard · manmin72</div>
+ <h1>MANMIN 블로그 성과 대시보드</h1>
+ <div class="mh-sub">방문 · 유입 · 독자 · 콘텐츠 통합 분석<span class="by"> · 건축사 김만민(#20072)</span> <b>MANMIN · REPORT</b></div></div>
+ <div class="mh-r"><div class="period" id="periodLabel">2026.12 월간 (개설 2026.04~)</div><span>자료 네이버 블로그 통계</span></div></div>
+ <nav class="mh-tabs" aria-label="리포트 이동"><a class="on" aria-current="page"><i>📊 </i>성과 대시보드</a><a href="index.html"><i>📑 </i>데이터 인덱스</a><a href="../index.html"><i>🏠 </i>전체 리포트</a><a href="https://blog.naver.com/manmin72" target="_blank" rel="noopener"><i>✍ </i>네이버 블로그</a></nav></header>
 <div class="wrap">
-  <header>
-    <div class="brand"><img src="../assets/favicon.svg" alt="">
-      <div><h1>MANMIN 블로그 성과 대시보드</h1>
-      <div class="sub">네이버 블로그 manmin72 · 건축사 김만민 · 방문·유입·콘텐츠 통합 분석</div></div>
-    </div>
-    <div class="period" id="periodLabel">2026.12 월간 (개설 2026.04~)</div>
-  </header>
-  <div class="toolbar"><a href="index.html">📑 데이터 인덱스</a><a href="../index.html">🏠 전체 리포트</a><a href="https://blog.naver.com/manmin72" target="_blank">✍ 네이버 블로그</a></div>
   <section class="kpis" id="kpis"></section>
   <div class="insight" id="headline">로딩 중…</div>
   <section class="grid">
